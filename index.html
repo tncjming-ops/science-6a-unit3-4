@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小自然6上｜單元3＆單元4 完整互動學習與平時測驗</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-btn {
+      transition: all 0.2s ease;
+    }
+    .nav-btn.active {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .unit-frame {
+      width: 100%;
+      height: calc(100vh - 72px);
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+    @media (max-width: 768px) {
+      .unit-frame {
+        height: calc(100vh - 108px);
+      }
+    }
+    .option-card {
+      transition: all 0.15s ease;
+    }
+    .option-card:hover:not(.disabled) {
+      border-color: #6366f1;
+      background-color: #eef2ff;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 text-white font-black text-lg shadow-sm">自</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-900 leading-tight">國小自然 6 上｜互動學習與測驗系統</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">單元 3 變動的大地 ＆ 單元 4 奇妙的電磁世界</p>
+        </div>
+      </div>
+
+      <nav class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2" aria-label="四大單元切換">
+        <button onclick="switchPart(1)" id="tab-1" class="nav-btn active px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white flex items-center justify-center gap-1.5">
+          <span>🏔️</span><span>1. 單元3互動學習</span>
+        </button>
+        <button onclick="switchPart(2)" id="tab-2" class="nav-btn px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5">
+          <span>🧲</span><span>2. 單元4互動學習</span>
+        </button>
+        <button onclick="switchPart(3)" id="tab-3" class="nav-btn px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5">
+          <span>📝</span><span>3. 單元3平時測驗</span>
+        </button>
+        <button onclick="switchPart(4)" id="tab-4" class="nav-btn px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5">
+          <span>⚡</span><span>4. 單元4平時測驗</span>
+        </button>
+        <button onclick="openVideoModal()" id="tab-video" class="col-span-2 sm:col-span-1 nav-btn px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center gap-1.5 shadow-sm">
+          <span>🎬</span><span>單元動畫影片</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Part 1: Unit 3 Interactive Learning -->
+  <section id="part-1" class="block">
+    <iframe id="frame-u3" class="unit-frame" title="單元3：變動的大地互動式學習網頁"></iframe>
+  </section>
+
+  <!-- Part 2: Unit 4 Interactive Learning -->
+  <section id="part-2" class="hidden">
+    <iframe id="frame-u4" class="unit-frame" title="單元4：奇妙的電磁世界互動式學習網頁"></iframe>
+  </section>
+
+  <!-- Part 3: Unit 3 Quiz -->
+  <section id="part-3" class="hidden min-h-[calc(100vh-72px)] bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 py-6 px-3 sm:px-6">
+    <div id="quiz-root-u3" class="max-w-4xl mx-auto"></div>
+  </section>
+
+  <!-- Part 4: Unit 4 Quiz -->
+  <section id="part-4" class="hidden min-h-[calc(100vh-72px)] bg-gradient-to-br from-indigo-50 via-sky-50 to-amber-50 py-6 px-3 sm:px-6">
+    <div id="quiz-root-u4" class="max-w-4xl mx-auto"></div>
+  </section>
+
+  <!-- Video Theater Modal -->
+  <div id="video-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closeVideoModal()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎬</span>
+          <h2 id="video-modal-title" class="text-sm sm:text-base font-black">單元動畫影片專區</h2>
+        </div>
+        <button onclick="closeVideoModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center" aria-label="關閉影片視窗">✕</button>
+      </div>
+      <div class="p-3 sm:p-4 bg-slate-100 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button onclick="selectVideo('u3')" id="vbtn-u3" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-left flex items-center justify-between gap-2">
+          <span>🏔️ 單元 3：變動的大地（故事動畫）</span>
+          <span class="text-[11px] opacity-80 shrink-0">1 分鐘</span>
+        </button>
+        <button onclick="selectVideo('u3_slides')" id="vbtn-u3_slides" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-left flex items-center justify-between gap-2">
+          <span>🗺️ 單元 3：變動的大地（一粒沙的旅行）</span>
+          <span class="text-[11px] opacity-80 shrink-0">2 分鐘</span>
+        </button>
+        <button onclick="selectVideo('u4')" id="vbtn-u4" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-left flex items-center justify-between gap-2">
+          <span>🧲 單元 4：奇妙的電磁世界（故事動畫）</span>
+          <span class="text-[11px] opacity-80 shrink-0">1 分鐘</span>
+        </button>
+        <button onclick="selectVideo('u4_slides')" id="vbtn-u4_slides" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-left flex items-center justify-between gap-2">
+          <span>⚡ 單元 4：奇妙的電磁世界（沒有夾爪的起重機）</span>
+          <span class="text-[11px] opacity-80 shrink-0">4 分鐘</span>
+        </button>
+      </div>
+      <div class="bg-black aspect-video w-full">
+        <video id="theater-video" class="w-full h-full" controls playsinline preload="metadata">
+          您的瀏覽器不支援 HTML5 影片播放。
+        </video>
+      </div>
+      <div class="px-4 sm:px-6 py-3 bg-white flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span id="video-desc">可點擊右下角全螢幕按鈕觀看，或調整播放速度。</span>
+        <button onclick="closeVideoModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lazy-load unit3.html / unit4.html iframes so both units run in 100% isolated native contexts
+    const loadedFrames = { 1: false, 2: false };
+    function ensureFrameLoaded(partNum) {
+      if (partNum === 1 && !loadedFrames[1]) {
+        document.getElementById('frame-u3').src = './unit3.html';
+        loadedFrames[1] = true;
+      } else if (partNum === 2 && !loadedFrames[2]) {
+        document.getElementById('frame-u4').src = './unit4.html';
+        loadedFrames[2] = true;
+      }
+    }
+
+    const TAB_STYLES = {
+      1: 'bg-emerald-600 text-white',
+      2: 'bg-indigo-600 text-white',
+      3: 'bg-teal-600 text-white',
+      4: 'bg-blue-600 text-white'
+    };
+
+    function switchPart(num) {
+      currentPart = num;
+      for (let i = 1; i <= 4; i++) {
+        const sec = document.getElementById('part-' + i);
+        const tab = document.getElementById('tab-' + i);
+        if (i === num) {
+          sec.classList.remove('hidden');
+          sec.classList.add('block');
+          tab.className = 'nav-btn active px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 ' + TAB_STYLES[i];
+        } else {
+          sec.classList.remove('block');
+          sec.classList.add('hidden');
+          tab.className = 'nav-btn px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5';
+        }
+      }
+      ensureFrameLoaded(num);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Quiz Engine for Part 3 & Part 4
+    const QUIZ_DATA = {
+      u3: {
+        key: 'quiz_u3_6a_v1',
+        title: '單元 3：變動的大地｜平時測驗',
+        subtitle: '共 20 題選擇題（第 1～15 題偏中等、第 16～20 題偏理解題），每題 5 分，滿分 100 分',
+        accent: 'emerald',
+        questions: [{"id": 1, "level": "medium", "topic": "流水的三大作用", "q": "雨水降落到地面後匯集成河流，不斷沖刷並帶走地表泥沙，最後在低窪處沉積下來。這三個流水作用依序為何？", "options": ["侵蝕作用 → 搬運作用 → 堆積作用", "搬運作用 → 侵蝕作用 → 堆積作用", "風化作用 → 堆積作用 → 侵蝕作用", "堆積作用 → 搬運作用 → 侵蝕作用"], "ans": 0, "exp": "流水改變地貌的順序是：先將岩石或泥沙沖刷下來（侵蝕作用），再隨水流移動到他處（搬運作用），最後因流速減慢而沉積（堆積作用）。"}, {"id": 2, "level": "medium", "topic": "小土堆實驗", "q": "進行「小土堆流水實驗」時，若想比較「坡度大小」對流水侵蝕的影響，下列哪一項必須保持不變（控制變因）？", "options": ["澆水的水量與澆水高度", "溝紋的深淺程度", "流下來的泥沙量多寡", "小土堆的傾斜坡度"], "ans": 0, "exp": "實驗設計中，操作變因是「坡度大小」，為了公平比較，澆水的水量、高度與時間等都必須保持相同（控制變因）。"}, {"id": 3, "level": "medium", "topic": "小土堆實驗結論", "q": "承上題，在水量相同的情況下，比較「陡坡」與「緩坡」的小土堆實驗結果，下列敘述何者正確？", "options": ["緩坡水流較快，沖刷出的溝紋較深", "緩坡與陡坡沖刷出的泥沙距離完全相同", "陡坡水流較快，較大顆的砂石容易被沖到較遠的地方", "陡坡幾乎不會出現溝紋，只有緩坡會堆積泥沙"], "ans": 2, "exp": "坡度越陡，水流速度越快，侵蝕與搬運能力越強，因此會沖刷出較深的溝紋，也能把較大顆粒的砂石搬運到更遠處。"}, {"id": 4, "level": "medium", "topic": "河流上中下游特徵", "q": "觀察一條河流從上游到下游的變化，下列哪一項配對是正確的？", "options": ["上游：河道寬闊、水流緩慢、多細沙", "出海口：常形成V型峽谷與瀑布", "下游：河道較寬、水流平緩、多細沙與鵝卵石堆積", "中游：常見巨大的峭壁峽谷、河水流速最快"], "ans": 2, "exp": "河流上游坡度陡、流速快、多巨石與峽谷；中游河道漸寬、常見曲流與鵝卵石；下游坡度平緩、河道寬闊，以堆積作用為主，多細沙與三角洲。"}, {"id": 5, "level": "medium", "topic": "曲流地形", "q": "河流中游常見彎曲的河道（曲流）。在彎曲河道的「凹岸」與「凸岸」，分別以哪一種流水作用為主？", "options": ["凹岸堆積作用較強，凸岸侵蝕作用較強", "凹岸與凸岸都只有侵蝕作用", "凹岸侵蝕作用較強，凸岸堆積作用較強", "凹岸與凸岸都只有堆積作用"], "ans": 2, "exp": "河水轉彎時，凹岸（外側）水流速度較快，侵蝕作用強，水較深；凸岸（內側）水流較慢，泥沙容易堆積。"}, {"id": 6, "level": "medium", "topic": "海蝕與海積地形", "q": "臺灣東北角與北海岸有許多奇特的海岸地形，下列哪一種地形主要是由海浪「堆積作用」所形成的？", "options": ["海蝕洞", "海蝕崖", "海蝕平台", "沙灘"], "ans": 3, "exp": "海蝕洞、海蝕平台、海蝕崖都是海浪長期拍打侵蝕海岸岩石形成；沙灘則是海浪將細沙搬運並堆積在平緩海岸所形成。"}, {"id": 7, "level": "medium", "topic": "風化作用", "q": "岩石長期暴露在大自然中，受到日曬溫差變化、雨水、空氣或植物根部撐裂而逐漸碎裂成小塊，這個過程稱為什麼？", "options": ["搬運作用", "變質作用", "風化作用", "火山作用"], "ans": 2, "exp": "岩石在原地受到陽光、空氣、水及生物等影響而逐漸崩解碎裂、成分改變的過程，稱為「風化作用」。"}, {"id": 8, "level": "medium", "topic": "三大岩類", "q": "地質學家依岩石的形成原因將岩石分為三大類。其中「花岡岩」與「玄武岩」是由岩漿冷卻凝固而成，屬於哪一類岩石？", "options": ["沉積岩", "石灰岩", "變質岩", "火成岩"], "ans": 3, "exp": "由地下岩漿噴出地表或在地底深處冷卻凝固形成的岩石稱為「火成岩」，例如花岡岩、玄武岩、安山岩。"}, {"id": 9, "level": "medium", "topic": "沉積岩與化石", "q": "如果在某處山壁的岩層中發現了古代貝殼或魚類的化石，這層岩石最可能是哪一種岩石？", "options": ["花岡岩", "火成岩", "變質岩", "沉積岩"], "ans": 3, "exp": "生物遺體常隨泥沙一層層沉積壓實而形成化石，因此化石主要出現在「沉積岩」（如砂岩、頁岩、石灰岩）中；火成岩與變質岩經過高溫高壓，極難保存完整化石。"}, {"id": 10, "level": "medium", "topic": "變質岩成因", "q": "花蓮太魯閣峽谷著名的「大理岩」，原本是地底的石灰岩受到高溫與高壓作用後改變性質而成，因此大理岩屬於哪一類岩石？", "options": ["變質岩", "火成岩", "風化岩", "沉積岩"], "ans": 0, "exp": "原有岩石在地殼深處受到高溫、高壓影響而改變礦物排列或成分所形成的新岩石稱為「變質岩」，如石灰岩變質成大理岩，頁岩變質成板岩。"}, {"id": 11, "level": "medium", "topic": "岩石與礦物", "q": "花岡岩表面可以看到肉眼可辨的黑色雲母、白色長石與透明灰色石英顆粒，這說明了岩石與礦物的關係為何？", "options": ["每一塊岩石都只含有一種礦物", "礦物是植物腐爛後變成岩石的", "礦物是由多種岩石混合組成的", "岩石是由一種或多種礦物組成的"], "ans": 3, "exp": "礦物是組成岩石的基本單位，一塊岩石通常由一種或多種礦物集合而成（例如花岡岩由石英、長石、雲母組成）。"}, {"id": 12, "level": "medium", "topic": "礦物硬度比較", "q": "拿甲、乙兩種礦物互相刻劃，發現「甲」可以在「乙」的表面留下刻痕，但「乙」無法刮傷「甲」。這代表什麼？", "options": ["甲的硬度比乙大", "甲與乙的硬度一樣大", "乙的硬度比甲大", "甲一定是滑石，乙一定是鑽石"], "ans": 0, "exp": "互相刻劃比較硬度時，能把對方刮出痕跡的礦物硬度較大。甲能刮傷乙，代表甲的硬度 ＞ 乙的硬度。"}, {"id": 13, "level": "medium", "topic": "礦物的生活應用", "q": "下列「礦物與生活應用」的配對，哪一組是錯誤的？", "options": ["滑石：製作爽身粉", "方解石：製作電線內部的導電銅線", "石英：製作玻璃與鐘錶震盪器", "石墨：製作鉛筆筆芯"], "ans": 1, "exp": "電線內部的導電銅線是由金屬銅製成；方解石主要用於水泥、光學儀器或雕刻等用途。"}, {"id": 14, "level": "medium", "topic": "土壤的形成", "q": "農田裡肥沃的土壤是由岩石歷經漫長時間演變而來，下列哪一項不是土壤形成過程中必要的要素？", "options": ["岩石經風化作用碎裂成細小顆粒", "岩漿直接噴發覆蓋地面", "動植物殘體腐爛分解形成腐植質", "水分與空氣滲入孔隙中"], "ans": 1, "exp": "土壤是岩石風化後的礦物質碎屑，混合動植物腐爛產生的腐植質、空氣與水分長期演化而成，並非岩漿直接噴發形成。"}, {"id": 15, "level": "medium", "topic": "防災與水土保持", "q": "臺灣山區在連續豪雨或颱風過後容易發生土石流，下列哪一項做法最能有效減少土石流災害？", "options": ["做好山坡地水土保持、植樹造林並遠離危險溪谷", "把所有河川下游的沙洲都挖空", "將山坡地樹林全部砍除改種淺根蔬菜", "在河道正中央蓋滿住宅"], "ans": 0, "exp": "森林樹根能抓緊土壤、涵養水源，做好水土保持與避免過度開發山坡地，並在豪雨時依疏散避難地圖撤離，才能有效降低土石流危害。"}, {"id": 16, "level": "comprehension", "topic": "綜合理解：地形與岩性", "q": "高雄「月世界」呈現光禿禿、佈滿深邃溝紋的惡地景觀，而花蓮「太魯閣」則是陡峭壯麗的深邃峽谷。造成兩地同樣受到雨水與流水侵蝕，卻呈現截然不同地貌的最主要原因是什麼？", "options": ["月世界的雨水比太魯閣多出好幾倍", "太魯閣完全沒有風化作用，只有海浪侵蝕", "月世界主要由鬆軟易受侵蝕的泥岩構成，太魯閣則由堅硬的大理岩構成", "月世界位於河流上游，太魯閣位於河流下游出海口"], "ans": 2, "exp": "岩石的堅硬程度（抗侵蝕能力）會深刻影響地貌！泥岩膠結鬆散、遇水易軟化崩解，因此形成光禿溝紋的惡地；大理岩堅硬，流水向下深切時兩側岩壁能維持陡峭直立，形成峽谷。"}, {"id": 17, "level": "comprehension", "topic": "綜合理解：河道卵石形狀", "q": "小華在某條河川撿到一顆「表面非常光滑、圓潤沒有稜角」的石頭，而小明撿到一顆「表面粗糙、有尖銳稜角」的石頭。根據流水搬運與磨蝕原理，下列推論何者最合理？", "options": ["小華撿到的石頭比較可能在河流上游源頭附近找到", "小華的石頭經過長距離搬運與彼此碰撞磨圓，較可能出現在中下游", "小明的石頭經過長距離滾動撞擊，所以稜角變得更尖銳", "兩顆石頭一定是同一種礦物，只是顏色不同"], "ans": 1, "exp": "石塊剛從山壁崩落（上游）時多有尖銳稜角；隨著河水長距離搬運，石塊在河床翻滾碰撞，稜角逐漸被磨平而變成圓潤光滑的鵝卵石（常見於中、下游）。"}, {"id": 18, "level": "comprehension", "topic": "綜合理解：莫氏硬度推論", "q": "已知指甲的硬度約為 2.5，銅幣硬度約為 3.5，鋼刀（或小刀）硬度約為 5.5。某顆未知礦物「可以用銅幣刮出刻痕，但無法用指甲刮出刻痕」，則這顆礦物的硬度最可能落在哪個範圍？", "options": ["小於 2.5（例如滑石）", "介於 2.5 與 3.5 之間（例如方解石，硬度 3）", "介於 3.5 與 5.5 之間（例如螢石，硬度 4）", "大於 5.5（例如石英，硬度 7）"], "ans": 1, "exp": "「指甲刮不動」表示硬度 ＞ 2.5；「銅幣能刮出刻痕」表示硬度 ＜ 3.5。因此該礦物硬度介於 2.5 與 3.5 之間，如硬度為 3 的方解石。"}, {"id": 19, "level": "comprehension", "topic": "綜合理解：短時間與長時間變動", "q": "臺灣的高山每年一方面受到豪雨和河水不斷侵蝕沖刷，另一方面卻沒有在幾千年內就全部被夷為平地，甚至有些山峰海拔還略微上升。這最可能是因為同時存在哪兩種力量？", "options": ["生物風化作用與人類開採砂石", "地殼板塊擠壓抬升（內營力）與流水侵蝕（外營力）同時作用", "海浪堆積作用與風力吹拂", "潮汐漲退與陽光照射"], "ans": 1, "exp": "地表形貌是「內營力」（板塊運動造成地殼抬升）與「外營力」（流水、風、海浪的風化與侵蝕）長期拔河的結果。板塊擠壓讓山脈抬升，流水則不斷侵蝕雕琢山谷。"}, {"id": 20, "level": "comprehension", "topic": "綜合理解：實驗變因判斷", "q": "老師想在教室示範「水流速度」與「搬運顆粒大小」的關係，準備了鋪滿細沙、小石子與大石塊的斜坡水道。當他將水龍頭開到「最大水量」沖刷時，最可能觀察到哪種現象？", "options": ["所有顆粒都會停在完全相同的位置", "只有小石子會移動，細沙和大石塊都不會動", "大石塊被沖到最遠的下游，細沙全部留在原地不動", "越細輕的泥沙會被帶到越遠處沉積，越重的石塊則留在較近處或移動距離較短"], "ans": 3, "exp": "水流搬運時，顆粒越細小、越輕的泥沙容易懸浮並被帶往更遠的下游；顆粒越大、越重的石塊需要更大的水力才能推動，因此通常停留在較上游或移動距離較短。"}]
+      },
+      u4: {
+        key: 'quiz_u4_6a_v1',
+        title: '單元 4：奇妙的電磁世界｜平時測驗',
+        subtitle: '共 20 題選擇題（第 1～15 題偏中等、第 16～20 題偏理解題），每題 5 分，滿分 100 分',
+        accent: 'indigo',
+        questions: [{"id": 1, "level": "medium", "topic": "指北針原理", "q": "指北針之所以能指示南北方向，並且會受到附近磁鐵吸引或排斥，是因為指北針內部的指針具有什麼特性？", "options": ["指針本身是一根輕巧且能自由轉動的小磁鐵", "指針是由純銅線繞成的", "指針是用塑膠製成的", "指針內部裝有小型電池"], "ans": 0, "exp": "指北針的指針是一根被磁化的磁針（小磁鐵），因此會受地球磁場與周圍磁鐵的影響而偏轉。"}, {"id": 2, "level": "medium", "topic": "地磁極性", "q": "我們將磁鐵棒放在保麗龍上浮在水面，靜止時 N 極會指向地理北方。根據「異極相吸」的原理，地理北極附近其實是地磁的哪一極？", "options": ["地磁 N 極", "地磁 S 極", "沒有磁極", "每天會輪流變成 N 極與 S 極"], "ans": 1, "exp": "磁鐵的 N 極會被「地磁的 S 極」吸引，因此當指北針 N 極指向地理北方時，代表地理北極附近是地磁的 S 極。"}, {"id": 3, "level": "medium", "topic": "奧斯特電流磁效應", "q": "將一條通電的直電線放在靜止的指北針正上方（與指針平行），接通電源後指北針發生了偏轉。這個現象稱為什麼？", "options": ["靜電感應", "電流磁效應", "熱漲冷縮效應", "電磁感應"], "ans": 1, "exp": "丹麥科學家奧斯特發現：導線通電時周圍會產生磁場，使指北針偏轉，這個現象稱為「電流磁效應」。"}, {"id": 4, "level": "medium", "topic": "通電線圈與磁場方向", "q": "在電流磁效應實驗中，如果把電池的正、負極反接（改變電流方向），原本偏轉的指北針會出現什麼變化？", "options": ["指北針的 N、S 極顏色會互換", "指針會開始快速旋轉不停", "完全不會偏轉", "偏轉方向會與原本相反"], "ans": 3, "exp": "電流方向改變時，產生的磁場方向也會隨之相反，因此指北針指針的偏轉方向會與原本相反。"}, {"id": 5, "level": "medium", "topic": "漆包線的構造", "q": "製作電磁鐵時使用的「漆包線」，表面看起來亮亮的，使用前必須先用砂紙將兩端外皮磨除，這是為什麼？", "options": ["為了改變銅線的磁極", "為了讓鐵棒生鏽", "為了讓銅線變輕", "因為表面塗有一層透明絕緣漆，磨除才能讓電流順利通過"], "ans": 3, "exp": "漆包線的銅線外層塗有一層絕緣漆（防止線圈相鄰處短路），因此兩端接點必須刮除絕緣漆露出銅線才能導電。"}, {"id": 6, "level": "medium", "topic": "電磁鐵的核心材料", "q": "在通電線圈中央放入哪一種棒子，能明顯增強電磁鐵的磁力，且在斷電後磁性會迅速消失？", "options": ["木棒", "塑膠吸管", "小鐵棒（軟鐵棒）", "銅棒"], "ans": 2, "exp": "鐵棒（軟鐵）容易被線圈磁場磁化而大幅增強磁力，且斷電後磁性幾乎立即消失，最適合作為電磁鐵的鐵芯。"}, {"id": 7, "level": "medium", "topic": "電磁鐵的特性", "q": "下列關於「電磁鐵」與「永久磁鐵」的比較，哪一項敘述是正確的？", "options": ["電磁鐵沒有 N 極與 S 極之分", "兩者的磁力大小都無法改變", "永久磁鐵可以隨時對調 N、S 極，電磁鐵不行", "電磁鐵通電才有磁性、斷電磁性消失；永久磁鐵隨時都有磁性"], "ans": 3, "exp": "電磁鐵最大的優點是「可控性」：通電才產生磁性、斷電磁性消失，且可改變電流方向對調磁極，也可透過電池數或線圈數調整磁力強弱。"}, {"id": 8, "level": "medium", "topic": "影響電磁鐵磁力因素1", "q": "在電池數量與鐵棒都相同的情況下，想讓電磁鐵吸起更多迴紋針，應該如何調整線圈？", "options": ["增加線圈纏繞的圈數", "把鐵棒抽出來丟掉", "把電線剪得越長越好但不要繞在鐵棒上", "減少線圈纏繞的圈數"], "ans": 0, "exp": "當電流大小相同時，線圈纏繞的圈數越多，疊加的磁場越強，電磁鐵的磁力就越大。"}, {"id": 9, "level": "medium", "topic": "影響電磁鐵磁力因素2", "q": "在線圈圈數相同的情況下，將原本串聯「1 顆電池」的電磁鐵改成「串聯 2 顆電池」，吸起的迴紋針數量會有什麼變化？", "options": ["完全沒有任何變化", "吸起的迴紋針變多（磁力變強）", "吸起的迴紋針變少（磁力變弱）", "磁力會瞬間變成零"], "ans": 1, "exp": "串聯越多電池，通過線圈的電流越大，產生的磁力就越強，能吸起更多迴紋針。"}, {"id": 10, "level": "medium", "topic": "判斷電磁鐵磁極", "q": "拿一個未知磁極的通電電磁鐵一端，去靠近指北針的「N 極」，結果指北針的 N 極被「排斥」而轉開。這代表電磁鐵的這一端是哪一極？", "options": ["N 極", "沒有磁性", "無法判斷", "S 極"], "ans": 0, "exp": "磁鐵具有「同極相斥、異極相吸」的性質。能排斥指北針 N 極的一端，必然也是 N 極。"}, {"id": 11, "level": "medium", "topic": "安全操作注意事項", "q": "做電磁鐵實驗時，老師特別提醒「不要長時間一直按著開關通電」，最主要的原因是什麼？", "options": ["迴紋針會永遠黏在鐵棒上拿不下來", "電線和電池容易發燙過熱，且電池電力會很快耗盡", "指北針會因此壞掉", "電磁鐵會飛起來"], "ans": 1, "exp": "漆包線電阻較小，長時間接通電池形同接近短路，電流大容易使導線與電池發燙造成危險，也會迅速耗盡電力。"}, {"id": 12, "level": "medium", "topic": "生活中的電磁鐵", "q": "下列哪一種日常用品或設備，主要就是利用「電磁鐵」通電產生磁力、斷電失去磁力的特性來運作的？", "options": ["溫度計", "冰箱門上的磁鐵吸盤", "廢鐵回收場的大型電磁起重機", "傳統放大鏡"], "ans": 2, "exp": "電磁起重機通電時產生強大磁力吸起大量廢鐵，移動到定點後只要斷電，廢鐵就會自動落下，非常方便。電鈴、馬達、音響喇叭等也都有電磁鐵。"}, {"id": 13, "level": "medium", "topic": "電與磁的科學家", "q": "從「發現電與磁有關」到「發明發電機與電磁鐵」有許多重要科學家。請問下列哪一位科學家率先發現「通電導線會使指北針偏轉」？", "options": ["奧斯特", "愛迪生", "牛頓", "法拉第"], "ans": 0, "exp": "1820 年丹麥物理學家奧斯特發現「電流磁效應」（電生磁）；之後法拉第發現「電磁感應」（磁生電）。"}, {"id": 14, "level": "medium", "topic": "電磁波與生活", "q": "現代生活中有許多電器利用「電磁波」來傳遞訊息或加熱食物，下列哪一項與電磁波的應用無關？", "options": ["電視遙控器（紅外線）", "微波爐加熱食物", "手機無線通話與 Wi-Fi 上網", "利用竹筷子夾取桌上的豆子"], "ans": 3, "exp": "手機訊號、Wi-Fi、微波爐、電視遙控器、收音機廣播等都屬於不同頻率的電磁波應用；用筷子夾豆子屬於單純的槓桿力學。"}, {"id": 15, "level": "medium", "topic": "電磁鐵與鐵器互動", "q": "未通電的電磁鐵（線圈繞在鐵棒上）靠近迴紋針時，迴紋針沒有被吸起來；接通電源後吸起 10 根；再把電源切斷後，迴紋針掉落。如果在沒吸到迴紋針時拿一根「鋁棒」代替迴紋針，通電後會發生什麼事？", "options": ["鋁棒會被強力吸住", "電磁鐵會立刻爆炸", "鋁棒不會被電磁鐵吸引", "鋁棒會變成磁鐵"], "ans": 2, "exp": "磁鐵與電磁鐵只能吸引含鐵、鈷、鎳等磁性物質，鋁不是磁性物質，因此不會被電磁鐵吸引。"}, {"id": 16, "level": "comprehension", "topic": "綜合理解：雙變因同時改變", "q": "小美原本用「1 顆電池 + 纏繞 20 圈」的電磁鐵做實驗，吸起 4 根迴紋針。接著她想測試「改變線圈方向（順時針改逆時針纏繞）並同時反接電池正負極」的結果，請問這個新電磁鐵的磁極會如何變化？", "options": ["磁極與原本完全相反", "兩端都會變成 N 極", "磁極與原本保持相同", "磁力會變成 0，完全吸不起迴紋針"], "ans": 2, "exp": "改變纏繞方向會讓磁極反轉一次，反接電池正負極又會讓磁極再反轉一次！「負負得正」，反轉兩次後，磁極方向會與原本保持相同。"}, {"id": 17, "level": "comprehension", "topic": "綜合理解：控制變因實驗設計", "q": "阿明想用實驗證明「線圈圈數越多，電磁鐵磁力越強」，他準備了甲（1 顆電池、30 圈、粗鐵棒）與乙（2 顆電池、60 圈、細鐵棒）兩組裝置來比較。老師卻說這個實驗無法得出正確結論，原因為何？", "options": ["因為同時改變了「電池數、線圈圈數、鐵棒粗細」等多個變因，沒有做好控制變因", "因為兩組都沒有使用銅棒", "因為迴紋針數量太少", "因為 60 圈太多了，應該要繞 1000 圈"], "ans": 0, "exp": "科學實驗每次只能改變「一個」操作變因（此題想測線圈圈數），其餘條件（電池數、鐵棒粗細與材質）都必須維持相同，才能確定結果是由線圈圈數造成的。"}, {"id": 18, "level": "comprehension", "topic": "綜合理解：指北針擺放位置", "q": "在驗證「通電直電線產生磁場」時，如果電線原本是「東西向」拉直擺放，指北針（原本指向南北方）放在電線正下方時，通電後指針會發生偏轉嗎？若把電線改成「南北向」擺放，哪一種擺法偏轉最明顯？", "options": ["只要電線放在指北針旁邊 1 公尺外，偏轉最明顯", "東西向擺放偏轉最明顯，南北向完全不會偏轉", "不管電線怎麼擺，指針永遠只會轉 180 度", "南北向（與指北針指針平行）擺放時，產生的磁場方向與指針垂直，偏轉最明顯"], "ans": 3, "exp": "通電直導線產生的磁場圍繞導線呈同心圓。當導線與靜止的指北針「平行（南北向）」擺放時，導線正上或正下方的磁場方向正好為東西向（與指針垂直），因此推力最大、偏轉最明顯！"}, {"id": 19, "level": "comprehension", "topic": "綜合理解：磁鐵與未知金屬棒鑑別", "q": "桌上有兩根外觀一模一樣的灰色鐵棒，其中一根是「沒有磁性的普通鐵棒」，另一根是「永久磁鐵棒」。在沒有任何其他工具（也沒有迴紋針或指北針）的情況下，只用這兩根棒子互相靠近，該如何分辨哪一根是磁鐵？", "options": ["只要兩端互相吸引，就兩根都是磁鐵", "把兩根棒子拿去照太陽，比較亮的是磁鐵", "將甲棒的一端去碰觸乙棒的「正中央」，若能強力吸住代表甲棒是磁鐵；若幾乎吸不住代表甲棒是普通鐵棒", "無法分辨，因為兩根都會互相吸引"], "ans": 2, "exp": "磁鐵兩端磁力最強、正中央（磁中性區）幾乎沒有磁力！拿甲棒端點去碰乙棒「正中央」，如果能吸住，代表磁力來自甲棒端點（甲是磁鐵）；如果吸不住，代表甲端點沒磁力、乙中央也沒磁力，所以甲是普通鐵棒、乙才是磁鐵！"}, {"id": 20, "level": "comprehension", "topic": "綜合理解：電磁鐵在電鈴中的運作", "q": "傳統電磁鐵電鈴按下開關後會發出「叮叮叮…」連續響聲，而不是只「叮」一聲就卡住。這背後最關鍵的電磁鐵原理是什麼？", "options": ["電鈴裡面裝了永遠不會斷電的永久磁鐵", "通電時電磁鐵吸住鐵鎚敲鈴，同時斷開電路使磁性消失、鐵鎚彈回，接著又重新接通電路，如此反覆快速吸放", "按下開關時，電池的正負極會自動每秒交換 100 次", "聲音越大，電磁鐵的線圈圈數會自己變多"], "ans": 1, "exp": "電鈴巧妙利用電磁鐵「通電有磁性、斷電磁性消失」的特性，設計成敲擊瞬間自動斷路、彈回後又重新通電的循環機構，才能連續發出鈴聲。"}]
+      }
+    };
+
+    const quizState = {
+      u3: { answers: {}, submitted: false, showAllExp: false, onlyWrong: false },
+      u4: { answers: {}, submitted: false, showAllExp: false, onlyWrong: false }
+    };
+
+    function loadQuizState(unitId) {
+      try {
+        const saved = localStorage.getItem(QUIZ_DATA[unitId].key);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            quizState[unitId].answers = parsed.answers || {};
+            quizState[unitId].submitted = !!parsed.submitted;
+            quizState[unitId].showAllExp = !!parsed.showAllExp;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveQuizState(unitId) {
+      try {
+        localStorage.setItem(QUIZ_DATA[unitId].key, JSON.stringify({
+          answers: quizState[unitId].answers,
+          submitted: quizState[unitId].submitted,
+          showAllExp: quizState[unitId].showAllExp
+        }));
+      } catch (e) {}
+    }
+
+    function selectAnswer(unitId, qId, optIdx) {
+      const st = quizState[unitId];
+      if (st.submitted) return;
+      st.answers[qId] = optIdx;
+      saveQuizState(unitId);
+      renderQuizUnit(unitId);
+    }
+
+    function submitQuiz(unitId) {
+      const cfg = QUIZ_DATA[unitId];
+      const st = quizState[unitId];
+      const answeredCount = Object.keys(st.answers).length;
+      if (answeredCount < cfg.questions.length) {
+        const missing = cfg.questions.filter(q => st.answers[q.id] === undefined).map(q => q.id);
+        if (!confirm(`還有 ${missing.length} 題尚未作答（第 ${missing.join('、')} 題），確定要直接交卷計分嗎？`)) {
+          const firstMissing = document.getElementById(`${unitId}-q-${missing[0]}`);
+          if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+      st.submitted = true;
+      st.showAllExp = true;
+      st.onlyWrong = false;
+      saveQuizState(unitId);
+      renderQuizUnit(unitId);
+      document.getElementById(`quiz-root-${unitId}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleAllAnswers(unitId) {
+      const st = quizState[unitId];
+      st.showAllExp = !st.showAllExp;
+      saveQuizState(unitId);
+      renderQuizUnit(unitId);
+    }
+
+    function toggleOnlyWrong(unitId) {
+      const st = quizState[unitId];
+      st.onlyWrong = !st.onlyWrong;
+      renderQuizUnit(unitId);
+    }
+
+    function resetQuiz(unitId) {
+      if (!confirm('確定要清除作答紀錄並重新測驗嗎？')) return;
+      quizState[unitId] = { answers: {}, submitted: false, showAllExp: false, onlyWrong: false };
+      saveQuizState(unitId);
+      renderQuizUnit(unitId);
+      document.getElementById(`quiz-root-${unitId}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToQuestion(unitId, qId) {
+      const el = document.getElementById(`${unitId}-q-${qId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderQuizUnit(unitId) {
+      const cfg = QUIZ_DATA[unitId];
+      const st = quizState[unitId];
+      const root = document.getElementById(`quiz-root-${unitId}`);
+      const qs = cfg.questions;
+      const total = qs.length;
+      const answeredCount = Object.keys(st.answers).length;
+      const labels = ['A', 'B', 'C', 'D'];
+
+      let correctTotal = 0;
+      let correctMed = 0;
+      let correctComp = 0;
+      qs.forEach(q => {
+        if (st.answers[q.id] === q.ans) {
+          correctTotal++;
+          if (q.level === 'medium') correctMed++;
+          else correctComp++;
+        }
+      });
+      const score = correctTotal * 5;
+
+      let feedbackMsg = '';
+      if (st.submitted) {
+        if (score === 100) feedbackMsg = '🎉 太厲害了！滿分過關，觀念與理解力都非常紮實！';
+        else if (score >= 85) feedbackMsg = '👏 表現非常優秀！再把少數錯題的解析看一遍就完美了！';
+        else if (score >= 70) feedbackMsg = '👍 基礎不錯喔！建議多留意「理解題」與錯題解析，或回互動網頁複習。';
+        else feedbackMsg = '💪 沒關係！先看過每一題的詳細解答，再回到前面的互動動畫複習一次吧！';
+      }
+
+      const isEmerald = cfg.accent === 'emerald';
+      const headerGrad = isEmerald ? 'from-emerald-600 to-teal-600' : 'from-indigo-600 to-blue-600';
+      const btnPrimary = isEmerald ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700';
+
+      let html = `
+        <!-- Quiz Header Card -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mb-6">
+          <div class="bg-gradient-to-r ${headerGrad} text-white p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-black">${cfg.title}</h2>
+                <p class="text-xs sm:text-sm text-white/90 mt-1">${cfg.subtitle}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openVideoModal('${unitId}')" class="bg-white/20 hover:bg-white/30 backdrop-blur rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-white transition flex items-center gap-1.5">
+                  <span>🎬</span><span>看單元動畫影片</span>
+                </button>
+                <div class="bg-white/15 backdrop-blur rounded-xl px-4 py-2 text-center">
+                  <div class="text-[11px] uppercase tracking-wider text-white/80">作答進度</div>
+                  <div class="text-lg font-black">${answeredCount} / ${total} 題</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200">
+            <!-- Quick Question Navigation -->
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-600">題號快速跳轉（1～15 中等題 ｜ 16～20 理解題）</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${qs.map(q => {
+                const ans = st.answers[q.id];
+                let cls = 'bg-white text-slate-600 border-slate-300 hover:border-slate-500';
+                if (st.submitted) {
+                  cls = ans === q.ans
+                    ? 'bg-emerald-500 text-white border-emerald-600'
+                    : 'bg-rose-500 text-white border-rose-600';
+                } else if (ans !== undefined) {
+                  cls = isEmerald
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-400 font-bold'
+                    : 'bg-indigo-100 text-indigo-800 border-indigo-400 font-bold';
+                }
+                const ring = q.level === 'comprehension' ? 'ring-2 ring-amber-300/80' : '';
+                return `<button onclick="scrollToQuestion('${unitId}', ${q.id})" class="w-8 h-8 rounded-lg border text-xs font-bold ${cls} ${ring} transition">${q.id}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          ${st.submitted ? `
+            <!-- Score Summary Banner -->
+            <div class="p-5 sm:p-6 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br ${headerGrad} text-white flex flex-col items-center justify-center shadow">
+                  <span class="text-3xl font-black leading-none">${score}</span>
+                  <span class="text-xs mt-1">分</span>
+                </div>
+                <div>
+                  <div class="text-base sm:text-lg font-black text-slate-900">
+                    共答對 ${correctTotal} / ${total} 題
+                  </div>
+                  <div class="text-xs sm:text-sm text-slate-600 mt-1 flex flex-wrap gap-3">
+                    <span>📘 偏中等題（1-15）：<b>${correctMed} / 15</b></span>
+                    <span>🧠 偏理解題（16-20）：<b>${correctComp} / 5</b></span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-medium text-slate-700 mt-1.5">${feedbackMsg}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleOnlyWrong('${unitId}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
+                  ${st.onlyWrong ? '顯示全部題目' : '只看錯題 / 未答'}
+                </button>
+                <button onclick="resetQuiz('${unitId}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white">
+                  🔄 重新測驗
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="p-4 bg-white flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-500">💡 提示：點擊選項即可作答，完成後按「交卷計分」看分數與完整解析。</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleAllAnswers('${unitId}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
+                  ${st.showAllExp ? '🙈 隱藏解答' : '👁️ 直接看解答（教師檢討用）'}
+                </button>
+                <button onclick="submitQuiz('${unitId}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm ${btnPrimary}">
+                  ✅ 交卷計分
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+
+        <!-- Questions List -->
+        <div class="space-y-4">
+      `;
+
+      let renderedCount = 0;
+      qs.forEach(q => {
+        const userAns = st.answers[q.id];
+        const isCorrect = userAns === q.ans;
+        if (st.submitted && st.onlyWrong && isCorrect) return;
+        renderedCount++;
+
+        const levelBadge = q.level === 'medium'
+          ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800">偏中等</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">偏理解題</span>';
+
+        let statusBadge = '';
+        if (st.submitted) {
+          statusBadge = isCorrect
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">✔ 答對 (+5分)</span>'
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">✘ 答錯（正解：${labels[q.ans]}）</span>`;
+        }
+
+        html += `
+          <div id="${unitId}-q-${q.id}" class="bg-white rounded-2xl shadow-sm border ${st.submitted ? (isCorrect ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'} p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-black">${q.id}</span>
+                ${levelBadge}
+                <span class="text-xs text-slate-500 font-medium">${q.topic}</span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed mb-4">${q.q}</p>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              ${q.options.map((opt, idx) => {
+                const selected = userAns === idx;
+                let optCls = 'border-slate-200 bg-white text-slate-700';
+                let badgeCls = 'bg-slate-100 text-slate-600';
+
+                if (st.submitted || st.showAllExp) {
+                  if (idx === q.ans) {
+                    optCls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+                    badgeCls = 'bg-emerald-600 text-white';
+                  } else if (selected && idx !== q.ans) {
+                    optCls = 'border-rose-400 bg-rose-50 text-rose-900';
+                    badgeCls = 'bg-rose-500 text-white';
+                  }
+                } else if (selected) {
+                  optCls = isEmerald
+                    ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-1 ring-emerald-400'
+                    : 'border-indigo-500 bg-indigo-50 text-indigo-900 font-bold ring-1 ring-indigo-400';
+                  badgeCls = isEmerald ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white';
+                }
+
+                const disabledCls = st.submitted ? 'disabled cursor-default' : 'cursor-pointer';
+                return `
+                  <button type="button" onclick="selectAnswer('${unitId}', ${q.id}, ${idx})" class="option-card ${disabledCls} w-full text-left px-3.5 py-2.5 rounded-xl border ${optCls} flex items-start gap-3">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-black shrink-0 mt-0.5 ${badgeCls}">${labels[idx]}</span>
+                    <span class="text-sm leading-relaxed">${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${(st.submitted || st.showAllExp) ? `
+              <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <span class="font-black text-slate-900">💡 正確答案（${labels[q.ans]}）解析：</span>${q.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      if (st.submitted && st.onlyWrong && renderedCount === 0) {
+        html += `
+          <div class="bg-white rounded-2xl p-8 text-center border border-emerald-200 shadow-sm">
+            <div class="text-3xl mb-2">🌟</div>
+            <div class="text-lg font-black text-emerald-700">全部 20 題都答對了，沒有錯題！</div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+
+      if (!st.submitted) {
+        html += `
+          <div class="mt-6 flex justify-center">
+            <button onclick="submitQuiz('${unitId}')" class="px-8 py-3 rounded-2xl text-base font-black text-white shadow-lg ${btnPrimary} transition transform hover:-translate-y-0.5">
+              ✅ 完成作答，交卷計分（目前已答 ${answeredCount} / ${total} 題）
+            </button>
+          </div>
+        `;
+      }
+
+      root.innerHTML = html;
+    }
+
+    // Video Theater Modal Controls
+    const VIDEO_INFO = {
+      u3: {
+        title: '🏔️ 單元 3：變動的大地｜故事動畫',
+        src: './videos/unit3-earth.mp4?v=3',
+        desc: '《變動的大地》3D 情境故事動畫（約 1 分鐘）— 建議搭配「1. 單元3互動學習」與「3. 單元3平時測驗」使用。',
+        activeClass: 'bg-emerald-600 text-white shadow-sm'
+      },
+      u3_slides: {
+        title: '🗺️ 單元 3：變動的大地｜一粒沙的旅行',
+        src: './videos/unit3-earth-slides.mp4',
+        desc: '《變動的大地：一粒沙的旅行》圖解教學動畫（約 2 分鐘）— 帶你跟著沙粒認識侵蝕、搬運與堆積作用！',
+        activeClass: 'bg-emerald-600 text-white shadow-sm'
+      },
+      u4: {
+        title: '🧲 單元 4：奇妙的電磁世界｜故事動畫',
+        src: './videos/unit4-electromagnet.mp4',
+        desc: '《奇妙的電磁世界》3D 情境故事動畫（約 1 分鐘）— 建議搭配「2. 單元4互動學習」與「4. 單元4平時測驗」使用。',
+        activeClass: 'bg-indigo-600 text-white shadow-sm'
+      },
+      u4_slides: {
+        title: '⚡ 單元 4：奇妙的電磁世界｜沒有夾爪的起重機',
+        src: './videos/unit4-electromagnet-slides.mp4',
+        desc: '《奇妙的電磁世界：沒有夾爪的起重機》圖解教學動畫（約 4 分鐘）— 完整圖解指北針、地磁與電磁鐵原理！',
+        activeClass: 'bg-indigo-600 text-white shadow-sm'
+      }
+    };
+    let currentPart = 1;
+    let currentVideoKey = 'u3';
+
+    function openVideoModal(unitKey) {
+      if (!unitKey || !VIDEO_INFO[unitKey]) {
+        unitKey = (currentPart === 2 || currentPart === 4) ? 'u4' : 'u3';
+      }
+      document.getElementById('video-modal').classList.remove('hidden');
+      selectVideo(unitKey);
+    }
+
+    function closeVideoModal() {
+      const vid = document.getElementById('theater-video');
+      vid.pause();
+      document.getElementById('video-modal').classList.add('hidden');
+    }
+
+    function selectVideo(unitKey) {
+      if (!VIDEO_INFO[unitKey]) return;
+      currentVideoKey = unitKey;
+      const info = VIDEO_INFO[unitKey];
+      const vid = document.getElementById('theater-video');
+      vid.pause();
+      if (vid.getAttribute('src') !== info.src) {
+        vid.setAttribute('src', info.src);
+        vid.load();
+      }
+      document.getElementById('video-modal-title').textContent = info.title;
+      document.getElementById('video-desc').textContent = info.desc;
+
+      const baseBtnClass = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-left flex items-center justify-between gap-2 ';
+      Object.keys(VIDEO_INFO).forEach((key) => {
+        const btn = document.getElementById('vbtn-' + key);
+        if (!btn) return;
+        btn.className = baseBtnClass + (key === unitKey
+          ? VIDEO_INFO[key].activeClass
+          : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50');
+      });
+    }
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureFrameLoaded(1);
+      loadQuizState('u3');
+      loadQuizState('u4');
+      renderQuizUnit('u3');
+      renderQuizUnit('u4');
+    });
+  </script>
+</body>
+</html>

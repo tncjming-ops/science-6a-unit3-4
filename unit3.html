@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小自然6上｜單元3：變動的大地（互動動畫與測驗）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] },
+          colors: {
+            earth: {
+              50: '#f4f8f5',
+              100: '#e2efe5',
+              500: '#2e7d5b',
+              600: '#236348',
+              700: '#1b4d38',
+            },
+            water: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f4f8f5 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* SVG 動畫關鍵影格 */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -40; }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes rockDrop {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx, 100px), var(--ty, 60px)) scale(0.8); opacity: 0.9; }
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(120px); opacity: 0; }
+    }
+    @keyframes windBlow {
+      0% { transform: translateX(-30px); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateX(60px); opacity: 0; }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-flow {
+      stroke-dasharray: 12 8;
+      animation: flowDash 1s linear infinite;
+    }
+    .animate-spin-slow {
+      transform-origin: center;
+      animation: spinSlow 2.5s linear infinite;
+    }
+    .animate-rain {
+      animation: rainFall 0.9s linear infinite;
+    }
+    .animate-wind {
+      animation: windBlow 1.6s ease-in-out infinite;
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s ease-in-out infinite;
+    }
+    .modal-enter {
+      animation: modalFadeIn 0.25s ease-out forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-sky-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center text-white shadow-md text-xl">
+          🌍
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">
+            單元 3：變動的大地
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">國小自然 6 上｜互動動畫實驗室 × 分層測驗</p>
+        </div>
+      </div>
+
+      <!-- 進度與分數儀表 -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden sm:flex flex-col items-end">
+          <div class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+            <span>整體通關進度</span>
+            <span id="overall-progress-text" class="text-emerald-600">0 / 40 題</span>
+          </div>
+          <div class="w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
+          <span class="text-amber-500 text-base">⭐</span>
+          <span id="total-stars" class="font-black text-amber-700 text-sm">0</span>
+        </div>
+
+        <button id="sound-toggle-btn" title="開關音效" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+          🔊
+        </button>
+
+        <button id="reset-progress-btn" title="重置進度" class="text-xs font-semibold px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition active:scale-95">
+          重置
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- 模組批次狀態提示 -->
+    <section class="mb-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">
+          <span>🎉 單元 3 全部精製完成</span>
+          <span>活動 1、2 & 3（P.68–P.99）</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">請選擇課本頁碼卡片，觀看互動動畫並挑戰 5 題分層測驗！</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          每頁測驗包含：<span class="inline-block px-1.5 py-0.5 rounded bg-green-100 text-green-700 text-xs font-bold mx-0.5">1 題簡單</span>
+          <span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-bold mx-0.5">3 題中等</span>
+          <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-xs font-bold mx-0.5">1 題困難</span>，系統會自動儲存您的作答紀錄。
+        </p>
+      </div>
+
+      <!-- 篩選標籤 -->
+      <div class="flex flex-wrap gap-2">
+        <button class="filter-tab active px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm transition" data-filter="all">
+          全部頁面
+        </button>
+        <button class="filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="act1">
+          活動 1（P.68–75）
+        </button>
+        <button class="filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="act2">
+          活動 2（P.76–83）
+        </button>
+        <button class="filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="act3">
+          活動 3（P.84–99）
+        </button>
+      </div>
+    </section>
+
+    <!-- 卡片儀表板網格 -->
+    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- 由 JavaScript 動態渲染 -->
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    本網頁為單一 HTML 離線教學工具，無需網路連線即可於平板與電腦瀏覽器使用。
+  </footer>
+
+  <!-- 互動學習燈箱 (Modal) -->
+  <div id="learning-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4">
+    <div class="modal-enter bg-white w-full max-w-6xl max-h-[94vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Modal 頂部列 -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="modal-page-badge" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white text-xs font-black tracking-wide">P.68</span>
+          <div>
+            <h2 id="modal-title" class="font-bold text-base sm:text-lg leading-tight">單元封面：變動的大地</h2>
+            <p id="modal-subtitle" class="text-xs text-slate-300">活動 1｜流水的作用</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="prev-page-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">◀ 上一頁</button>
+          <button id="next-page-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">下一頁 ▶</button>
+          <button id="close-modal-btn" class="ml-2 w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-500 flex items-center justify-center text-lg font-bold transition">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal 雙欄主體 -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        <!-- 左欄：互動動畫實驗區 (7 cols) -->
+        <div class="lg:col-span-7 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full flex items-center gap-1">
+              🎬 互動動畫演示
+            </span>
+            <span id="anim-hint" class="text-xs text-slate-500 font-medium">點擊下方按鈕操作</span>
+          </div>
+
+          <!-- 動態 SVG 容器 -->
+          <div id="animation-stage" class="relative w-full aspect-[16/10] bg-white rounded-2xl border border-slate-200 shadow-inner overflow-hidden flex items-center justify-center">
+            <!-- JS 動態注入 SVG 與控制介面 -->
+          </div>
+
+          <!-- 動畫控制按鈕區 -->
+          <div id="animation-controls" class="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <!-- JS 動態注入 -->
+          </div>
+
+          <!-- 課本重點手風琴筆記 -->
+          <div class="mt-5 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="w-full px-4 py-3 flex items-center justify-between bg-emerald-50/70">
+              <button id="notes-toggle-btn" class="flex-1 flex items-center gap-2 text-left hover:opacity-80 transition">
+                <span class="font-bold text-sm text-emerald-800 flex items-center gap-2">
+                  📘 課本核心重點整理
+                </span>
+                <span id="notes-arrow" class="text-emerald-600 font-bold text-sm transition-transform">▼</span>
+              </button>
+              <button id="speak-notes-btn" class="ml-3 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                <span id="speak-icon">🗣️</span>
+                <span id="speak-text">朗讀重點口白</span>
+              </button>
+            </div>
+            <div id="notes-content" class="px-4 py-3 text-sm text-slate-700 space-y-2 border-t border-emerald-100">
+              <!-- JS 動態注入 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：5 題分層測驗區 (5 cols) -->
+        <div class="lg:col-span-5 p-4 sm:p-6 flex flex-col bg-white">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">
+              📝 本頁隨堂測驗（5 題）
+            </span>
+            <span id="quiz-score-badge" class="text-xs font-bold text-slate-600">已完成 0 / 5 題</span>
+          </div>
+
+          <!-- 題目進度點 -->
+          <div id="quiz-dots" class="flex items-center gap-2 mb-4">
+            <!-- JS 動態注入 -->
+          </div>
+
+          <!-- 單題顯示卡片 -->
+          <div id="quiz-card" class="flex-1 flex flex-col">
+            <!-- JS 動態注入 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂通知提示框 (不使用 alert) -->
+  <div id="toast-msg" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl flex items-center gap-2">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-text">提示訊息</span>
+  </div>
+
+  <!-- 重置確認燈箱 (不使用 confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="font-bold text-lg text-slate-800">確定要重置所有進度嗎？</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-5">您的答題紀錄與星星數將會清空，無法復原。</p>
+      <div class="flex justify-center gap-3">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">取消</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Web Audio API 音效系統 (免外部音檔)
+    // ==========================================
+    const AudioSys = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      correct() {
+        this.playTone(523.25, 'sine', 0.12, 0.12); // C5
+        setTimeout(() => this.playTone(659.25, 'sine', 0.18, 0.12), 100); // E5
+      },
+      wrong() {
+        this.playTone(220, 'triangle', 0.2, 0.12); // A3
+        setTimeout(() => this.playTone(196, 'triangle', 0.22, 0.1), 120); // G3
+      },
+      click() {
+        this.playTone(440, 'sine', 0.05, 0.05);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.22, 0.1), i * 110);
+        });
+      }
+    };
+
+    // ==========================================
+    // 1.5 繁體中文國語口白系統 (Web Speech API)
+    // ==========================================
+    const VoiceSys = {
+      speaking: false,
+      getZhVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        // 優先選擇台灣繁體中文國語 (zh-TW)
+        return voices.find(v => v.lang === 'zh-TW') ||
+               voices.find(v => v.lang.startsWith('zh-TW')) ||
+               voices.find(v => v.lang.includes('TW')) ||
+               voices.find(v => v.lang.startsWith('zh')) ||
+               null;
+      },
+      speak(text, onEnd = null) {
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器不支援語音口白功能', '⚠️');
+          return;
+        }
+        this.stop();
+        if (!AudioSys.enabled) return;
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 0.95; // 適合國小學生的清晰語速
+        utter.pitch = 1.05;
+        const voice = this.getZhVoice();
+        if (voice) utter.voice = voice;
+
+        this.speaking = true;
+        this.updateBtnUI();
+
+        utter.onend = () => {
+          this.speaking = false;
+          this.updateBtnUI();
+          if (onEnd) onEnd();
+        };
+        utter.onerror = () => {
+          this.speaking = false;
+          this.updateBtnUI();
+        };
+        window.speechSynthesis.speak(utter);
+      },
+      stop() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        this.speaking = false;
+        this.updateBtnUI();
+      },
+      updateBtnUI() {
+        const btn = document.getElementById('speak-notes-btn');
+        const icon = document.getElementById('speak-icon');
+        const txt = document.getElementById('speak-text');
+        if (!btn || !icon || !txt) return;
+        if (this.speaking) {
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+          icon.textContent = '⏹️';
+          txt.textContent = '停止口白';
+        } else {
+          btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          icon.textContent = '🗣️';
+          txt.textContent = '朗讀重點口白';
+        }
+      }
+    };
+
+    // ==========================================
+    // 2. 課本資料與題庫 (單元3 活動1：P.68–P.75，共 8 頁 × 5 題 = 40 題)
+    // 已全面審核並升級為高素養科學題目（汰除無厘頭選項，強化迷思概念辨析）
+    // ==========================================
+    const PAGES_DATA = [
+      {
+        id: 'p68',
+        page: 'P.68',
+        activity: 'act1',
+        activityLabel: '活動 1｜單元導覽',
+        title: '變動的大地：單元開場',
+        summary: '認識地球表面並非一成不變，探索流水的作用、水岸地貌與地表組成。',
+        icon: '⛰️',
+        color: 'from-emerald-500 to-teal-600',
+        notes: [
+          '地球表面持續在變化，這單元稱為「變動的大地」。',
+          '自然界的外力（如流水、風、海浪）與地殼運動、生物活動，都會共同塑造地貌。',
+          '觀察地表變化需要「時間」的概念，有些變化非常緩慢，有些則在短時間（如豪雨）內發生。'
+        ],
+        animHint: '點擊「快轉數萬年」觀察地殼抬升與流水切割如何塑造山脈與河谷',
+        questions: [
+          {
+            level: '簡單',
+            q: '「變動的大地」單元中，下列哪一種自然力量是塑造臺灣山谷與河川地形最重要的作用力之一？',
+            options: ['月球的陰晴圓缺', '動物的季節性遷徙', '地球的自轉週期', '流水的侵蝕、搬運與堆積'],
+            ans: 3,
+            exp: '臺灣山高水急且雨量充沛，流水的侵蝕、搬運與堆積作用是改變臺灣地表形貌最主要的力量之一。'
+          },
+          {
+            level: '中等',
+            q: '為什麼我們平常走在路上感覺大地好像「完全沒在動」，但科學家卻稱之為「變動的大地」？',
+            options: ['因為多數地貌變化需要數萬年才明顯，但確實持續在進行', '因為平地完全不會受到雨水或風力的影響', '因為大地只在夜晚沒有人看的時候才會改變', '因為只有地震發生時地表才會改變'],
+            ans: 0,
+            exp: '地殼抬升、流水切割與風化作用大多非常緩慢，人類短時間內不易察覺，但累積數千年至數萬年後就會形成巨大改變。'
+          },
+          {
+            level: '中等',
+            q: '地表上的「岩石、砂、土壤」與雨水之間，有什麼密切的關聯？',
+            options: ['岩石永遠不會因為雨水或空氣而破碎', '雨水只會讓土壤變濕，不會搬運泥沙', '雨水會沖刷並改變岩石、砂和土壤的分布與形貌', '砂和土壤是由雨水直接凝結而成的'],
+            ans: 2,
+            exp: '雨水匯集形成流水後，會對岩石、砂與土壤進行侵蝕、搬運與堆積，進而改變地表環境。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一種現象屬於「短時間內」就能明顯觀察到的地表變動？',
+            options: ['岩石風化並與枯葉混合形成肥沃土壤', '颱風豪雨過後，山坡發生土石流覆蓋道路', '堅硬的大理石被河流切成深邃峽谷', '海邊的安山岩被季風磨成風稜石'],
+            ans: 1,
+            exp: '峽谷、風稜石與土壤形成通常需要漫長歲月；颱風豪雨引發的土石流則會在短短數小時內劇烈改變地表。'
+          },
+          {
+            level: '困難',
+            q: '假設臺灣完全沒有「降雨」與「地殼抬升」，只剩下原本的高山，經過數萬年後臺灣的地形最可能出現什麼趨勢？',
+            options: ['缺少流水侵蝕，山谷不會持續被切深，地貌變化會大幅減緩', '河流會把大量大石頭往山頂搬運', '山坡會自動形成許多深邃的壺穴與瀑布', '高山會因為沒有雨水而越長越高'],
+            ans: 0,
+            exp: '流水是下切峽谷的主要動力，地殼抬升則提供高度落差。兩者皆缺少時，水土侵蝕與峽谷發育會大幅減緩。'
+          }
+        ]
+      },
+      {
+        id: 'p69',
+        page: 'P.69',
+        activity: 'act1',
+        activityLabel: '活動 1｜單元重點',
+        title: '本單元重點與太魯閣峽谷',
+        summary: '認識流水的侵蝕、搬運、堆積作用，以及岩石、礦物的特性與用途。',
+        icon: '🏞️',
+        color: 'from-cyan-500 to-blue-600',
+        notes: [
+          '流水具有「侵蝕、搬運、堆積」三種作用，能改變地表形貌。',
+          '岩石是由一種或一種以上的「礦物」所組成，不同礦物有不同特性與用途。',
+          '花蓮太魯閣峽谷是因為地殼抬升、流水侵蝕堅硬的大理石而形成的壯麗景觀。'
+        ],
+        animHint: '點擊「執行流水下切侵蝕」，觀察河床如何切割堅硬的大理石層',
+        questions: [
+          {
+            level: '簡單',
+            q: '花蓮太魯閣峽谷的兩側峭壁，主要是由哪一種堅硬的岩石構成的？',
+            options: ['頁岩', '砂岩', '大理岩（大理石）', '火山灰'],
+            ans: 2,
+            exp: '太魯閣峽谷地質以堅硬的大理岩為主，不易崩塌，因此流水向下切割時能形成陡峭垂直的峽谷壁。'
+          },
+          {
+            level: '中等',
+            q: '關於「岩石」與「礦物」的組成關係，下列敘述何者正確？',
+            options: ['礦物是由好幾種不同的岩石混合而成的', '岩石是由一種或一種以上的礦物所組成的集合體', '岩石與礦物是完全不相關的兩種物質', '每一種岩石都只含有同一種顏色與硬度的礦物'],
+            ans: 1,
+            exp: '礦物是組成岩石的基本成分，例如花崗岩就是由石英、長石與雲母等多種礦物所組成。'
+          },
+          {
+            level: '中等',
+            q: '流水改變地表形貌的三種作用中，將岩石碎屑帶走並沉積在低處的兩個過程依序是？',
+            options: ['搬運作用、堆積作用', '風化作用、侵蝕作用', '侵蝕作用、風化作用', '堆積作用、侵蝕作用'],
+            ans: 0,
+            exp: '水流將破碎物質「搬運」到地勢較低或流速變慢處，再停下來「堆積」。'
+          },
+          {
+            level: '中等',
+            q: '如果太魯閣的岩層不是堅硬的大理岩，而是非常鬆軟的泥岩，在同樣的流水切割下最可能形成什麼樣子？',
+            options: ['會形成比現在更垂直、更不易崩塌的石壁', '河流會完全停止向下侵蝕', '泥岩會在水流沖刷下變得比大理岩更堅硬', '兩岸較容易崩塌，難以維持高聳陡峭的峽谷峭壁'],
+            ans: 3,
+            exp: '岩石的軟硬程度會影響地形外觀；堅硬大理岩能支撐陡峭峽谷，鬆軟泥岩則易受侵蝕崩塌。'
+          },
+          {
+            level: '困難',
+            q: '科學家觀察太魯閣峽谷時發現河床高度逐年下降，但整座山的山頂海拔卻沒有明顯變矮，這最可能是因為？',
+            options: ['大理岩遇到空氣會自己膨脹長高', '地球的重力變小了', '流水其實是在把山谷的石頭往上堆積', '地殼抬升的速度大致補平了侵蝕作用，並讓河流持續向下切割'],
+            ans: 3,
+            exp: '太魯閣地區位於板塊擠壓帶，地殼持續抬升，加上立霧溪不斷下切，才形成深邃峽谷與高聳山脈並存的景觀。'
+          }
+        ]
+      },
+      {
+        id: 'p70',
+        page: 'P.70',
+        activity: 'act1',
+        activityLabel: '活動 1-1｜流水改變大地',
+        title: '流水的災害與地景之美',
+        summary: '豪雨會造成土石流與地基掏空；長期流水則雕刻出壺穴與十分瀑布等美景。',
+        icon: '🌊',
+        color: 'from-sky-500 to-indigo-600',
+        notes: [
+          '大雨災害：颱風帶來大量雨水造成「土石流」覆蓋山路、溪水暴漲「掏空建築物地基」。',
+          '壺穴（基隆河）：流水帶來砂石在岩石河床產生漩渦，長期侵蝕形成圓形凹洞。',
+          '瀑布（十分瀑布）：河床中堅硬岩層不易被侵蝕，較軟岩層被侵蝕後形成落差。'
+        ],
+        animHint: '切換觀察「壺穴漩渦鑽蝕」與「豪雨土石流掏空地基」的動態過程',
+        questions: [
+          {
+            level: '簡單',
+            q: '颱風來襲造成溪水暴漲，溪邊建築物之所以會傾斜倒塌，最主要的原因是什麼？',
+            options: ['建築物的屋頂被雨水壓扁', '溪水的溫度太高讓水泥融化', '建築物下方的地基土石被水流侵蝕掏空', '建築物上方堆積了太多細沙'],
+            ans: 2,
+            exp: '暴漲的溪水流速快、侵蝕力極強，會直接淘空河岸地基的砂石，使建築物失去支撐而倒塌。'
+          },
+          {
+            level: '中等',
+            q: '在基隆河堅硬的岩石河床上可以看到許多圓形的「壺穴」，形成壺穴的關鍵條件是什麼？',
+            options: ['陽光照射岩石導致表面熱脹冷縮裂開', '下游的沙洲被海浪推回上游堆積而成', '雨水長期直接垂直滴在同一個位置', '流水夾帶砂石在凹處產生漩渦，不斷旋轉磨蝕岩石'],
+            ans: 3,
+            exp: '單純的水流不易磨穿堅硬岩石，必須依靠漩渦帶動「砂石」在坑洞中不斷旋轉研磨，才能鑽出壺穴。'
+          },
+          {
+            level: '中等',
+            q: '新北市平溪區十分瀑布屬於「簾幕式瀑布」，它能維持明顯高低落差的關鍵原因是什麼？',
+            options: ['河床岩層軟硬不同，堅硬岩層較不易被流水侵蝕', '瀑布下方的泥沙一直不斷往上堆積', '河水在這裡流速突然變慢而堆積成牆', '人類在瀑布下方堆放了許多大石頭'],
+            ans: 0,
+            exp: '這是典型的「差異侵蝕」：上游較硬岩層抵抗侵蝕，下游較軟岩層被掏空降低，形成陡峭落差與瀑布。'
+          },
+          {
+            level: '中等',
+            q: '連續降下幾天大雨後，溪流與河水會夾帶大量泥沙而變得混濁，這代表流水的哪兩種作用增強了？',
+            options: ['光合作用與堆積作用', '侵蝕作用與搬運作用', '風化作用與堆積作用', '蒸發作用與凝結作用'],
+            ans: 1,
+            exp: '雨量增加使河水流量與流速變大，增強了沖刷土石的「侵蝕作用」以及帶著泥沙往下流的「搬運作用」。'
+          },
+          {
+            level: '困難',
+            q: '如果基隆河的河床突然變成完全平坦且「沒有任何砂石」的清水流過，原本的壺穴會發生什麼變化？',
+            options: ['壺穴會立刻被河水填平成高山', '壺穴磨蝕變深的速度會大幅減慢，因為缺乏旋轉研磨的砂石', '壺穴會因為清水更乾淨而變深得更快', '河流會自己製造出新的岩石'],
+            ans: 1,
+            exp: '砂石是形成壺穴的重要「磨蝕工具」；缺少砂石與漩渦，單靠清水幾乎無法繼續鑽蝕堅硬的河床岩石。'
+          }
+        ]
+      },
+      {
+        id: 'p71',
+        page: 'P.71',
+        activity: 'act1',
+        activityLabel: '活動 1-1｜臺灣地景變化',
+        title: '風、海浪與生物的雕刻力',
+        summary: '探討風稜石、藻礁、外傘頂洲與植物根系如何改變地表，且有些破壞難以恢復。',
+        icon: '💨',
+        color: 'from-amber-500 to-orange-600',
+        notes: [
+          '風稜石（富貴角）：安山岩長期受東北季風夾帶砂粒「磨蝕」，形成有稜有角的石頭。',
+          '藻礁（桃園海岸）：受人為建設與淤砂掩埋、剷挖破壞，無法恢復原貌。',
+          '外傘頂洲（雲林）：因沙源減少與海浪海流影響而流失，被稱為「流動國土」。',
+          '生物活動：植物根系或種子在岩石裂縫中生長，會撐大裂縫導致岩石崩壞。'
+        ],
+        animHint: '點擊切換 3 種力量：觀察風向磨蝕、沙洲流失與樹根撐裂岩石的過程',
+        questions: [
+          {
+            level: '簡單',
+            q: '雲林縣的「外傘頂洲」受到沙源減少及海浪、海流影響而持續移動與流失，因此被稱為什麼？',
+            options: ['固定沙丘', '流動國土', '海蝕平臺', '石灰岩地形'],
+            ans: 1,
+            exp: '外傘頂洲並非靜止不動的陸地，它會隨著海浪、海流及泥沙供應變化而移動縮小，故有「流動國土」之稱。'
+          },
+          {
+            level: '中等',
+            q: '新北市富貴角與麟山鼻一帶的安山岩，為什麼表面會呈現許多光滑平整、有稜有角的刻面（風稜石）？',
+            options: ['海水蒸發後鹽結晶推擠岩粒所致', '植物根系深入岩石裂縫不斷撐大所致', '河水漩渦夾帶鵝卵石向下鑽蝕所致', '長期受東北季風夾帶砂粒，並因不同風向磨蝕所致'],
+            ans: 3,
+            exp: '風力本身侵蝕力弱，但夾帶「砂粒」並隨季節變換風向長期摩擦岩石，就能磨出多個光滑平整的稜面。'
+          },
+          {
+            level: '中等',
+            q: '桃園海岸的藻礁遭受破壞後「無法恢復原貌」，這提醒我們自然地景保育的哪一項重點？',
+            options: ['藻礁是堅硬的鐵礦，不會被破壞', '只要停止下雨，藻礁就會在一週內長回來', '部分地景形成極為緩慢，受人為剷挖或淤埋後難以復原', '所有自然景觀的破壞都能完全由人工復原'],
+            ans: 2,
+            exp: '課本 P.71 指出：桃園藻礁受人為建設、沿海漂沙淤埋與剷挖破壞後無法恢復原貌，需要格外珍惜保護。'
+          },
+          {
+            level: '中等',
+            q: '植物種子掉進岩石裂縫並長出根系，長期下來會對岩石造成什麼影響？',
+            options: ['根系生長產生推擠力，使裂縫不斷擴大並導致岩石崩裂', '植物的根會讓岩石表面變得像玻璃一樣光滑', '植物會直接把岩石變成空氣', '根系會把兩塊岩石黏合得更緊密'],
+            ans: 0,
+            exp: '這屬於「生物風化」：植物根系變粗變長的過程中會撐開岩石裂縫，加速岩石破碎崩壞。'
+          },
+          {
+            level: '困難',
+            q: '如果政府在雲林外傘頂洲的上游河流興建多座大型水庫，攔截了大量泥沙，對外傘頂洲最可能產生什麼影響？',
+            options: ['海浪會自動停止拍打沙洲', '外傘頂洲會因此固定不再移動', '泥沙會變乾淨，讓沙洲越長越大', '沙源進一步減少，堆積不及海浪侵蝕，沙洲會加速縮小流失'],
+            ans: 3,
+            exp: '水庫攔砂會減少河流帶入海中的「沙源」（堆積變少），在海浪與海流持續侵蝕下，沙洲將更快流失甚至沒入海中。'
+          }
+        ]
+      },
+      {
+        id: 'p72',
+        page: 'P.72',
+        activity: 'act1',
+        activityLabel: '活動 1-2｜流水對地表的影響',
+        title: '流水的三大作用：侵蝕、搬運、堆積',
+        summary: '深入了解侵蝕、搬運與堆積的定義，以及流速與流量如何決定搬運能力。',
+        icon: '🔄',
+        color: 'from-blue-500 to-cyan-600',
+        notes: [
+          '侵蝕作用：流水沖刷地表岩石和土壤，使其破碎或被帶走。',
+          '搬運作用：將泥沙、岩石碎片從上游往下游運送；物質大小與數量取決於「流速」和「流量」。',
+          '堆積作用：當流速與流量「減弱」時，攜帶的泥沙就會沉積下來。'
+        ],
+        animHint: '切換「流速慢 / 流速快」，觀察大石頭、鵝卵石與細沙的搬運差異！',
+        questions: [
+          {
+            level: '簡單',
+            q: '當流水的流速變慢、水量減少時，水中攜帶的泥沙會沉積下來，這屬於哪一種流水作用？',
+            options: ['風化作用', '侵蝕作用', '堆積作用', '搬運作用'],
+            ans: 2,
+            exp: '水流能量減弱，無法繼續拖動泥沙與石塊時，物質便會沉積在河床或低處，稱為堆積作用。'
+          },
+          {
+            level: '中等',
+            q: '流水能夠搬運的石頭「大小」與泥沙「數量」，主要取決於哪兩個物理條件？',
+            options: ['河岸邊的植物種類', '大氣壓力與日照時間', '水溫高低與水流顏色', '流速（快慢）與流量（水量多寡）'],
+            ans: 3,
+            exp: '流速越快、流量越大，流水的動能與搬運能力就越強，能帶動越重的大石頭與越多泥沙。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一個自然現象主要屬於流水的「搬運作用」？',
+            options: ['植物根系把路邊的岩石撐出裂縫', '滾燙大雨後，溪水夾帶著上游的泥沙與石塊往下游移動', '細小的泥沙在平緩的河口慢慢沉澱下來形成沙洲', '河岸的土壤被急流沖刷掉一塊而形成崩塌'],
+            ans: 1,
+            exp: '「移動與運送」泥沙石塊的過程是搬運；「沖走破壞」是侵蝕；「沉澱停下」則是堆積。'
+          },
+          {
+            level: '中等',
+            q: '同一條河流在「乾旱枯水期」與「豪雨豐水期」相比，搬運能力會如何變化？',
+            options: ['豪雨豐水期水量大且流速快，搬運能力明顯較強', '乾旱枯水期水流較淺，搬運能力明顯較強', '兩個時期的搬運能力完全相同', '豪雨期間河流完全不會有搬運作用'],
+            ans: 0,
+            exp: '流量與流速越大，搬運能力越強；因此豐水期能搬運較大顆的石頭與較多泥沙。'
+          },
+          {
+            level: '困難',
+            q: '為什麼平常看起來平靜無波、只有細沙的河床，在一次強烈颱風過後卻突然堆滿了巨大的石塊？',
+            options: ['颱風豪雨使流速與流量暴增，大石頭被搬運到此，雨停流速減弱後便堆積下來', '平地底下的岩石因為雨水浮力全部浮上地表', '只有大石頭會在颱風天從上游自己往下滾', '細沙被大雨泡軟後互相黏結成大石頭'],
+            ans: 0,
+            exp: '這是典型的「高流速搬運＋低流速堆積」：豪雨時能量足以搬動巨石，風雨停歇、水流變慢時巨石便最先沉積在河床上。'
+          }
+        ]
+      },
+      {
+        id: 'p73',
+        page: 'P.73',
+        activity: 'act1',
+        activityLabel: '活動 1-2｜坡度與溝紋',
+        title: '高雄月世界與「溝紋」的形成',
+        summary: '比較平地與山區的地形差異，認識因流水侵蝕而形成的條狀凹陷「溝紋」。',
+        icon: '🏜️',
+        color: 'from-stone-500 to-amber-700',
+        notes: [
+          '高雄市田寮區月世界是由泥岩組成的特殊地景，雨水沖刷會在山坡留下明顯的「溝紋」。',
+          '「溝紋」：因流水侵蝕作用後形成的溝壑或條狀凹陷。',
+          '相較於平地，山區因坡度較陡，水流速度快、侵蝕力強，因此更常發生土石崩落。'
+        ],
+        animHint: '點擊「降下大雨」，觀察雨水如何在泥岩山坡上刻劃出越來越深的溝紋！',
+        questions: [
+          {
+            level: '簡單',
+            q: '山坡表面因雨水與流水長期侵蝕所形成的溝壑或條狀凹陷，稱為什麼？',
+            options: ['沙嘴', '風稜石', '壺穴', '溝紋'],
+            ans: 3,
+            exp: 'P.73 明確定義：因流水侵蝕作用後形成的溝壑或條狀凹陷稱為「溝紋」。'
+          },
+          {
+            level: '中等',
+            q: '高雄田寮區月世界的山坡上有非常明顯的溝紋，且植物不易生長，這與下列哪一種作用關係最密切？',
+            options: ['海浪長期拍打海岸岩石', '雨水沿著鬆軟的泥岩坡面沖刷侵蝕', '地底溫泉水從山頂湧出', '強烈東北季風夾帶砂粒磨蝕'],
+            ans: 1,
+            exp: '月世界是典型的泥岩惡地，土質鬆軟且透水性差，大雨時雨水集中流下，強烈侵蝕形成條條溝紋。'
+          },
+          {
+            level: '中等',
+            q: '相較於平坦的平原，為什麼山區在下大雨後更常發生土石崩落或山崩？',
+            options: ['山區的岩石比平地的岩石更容易溶於水', '平地不會接受降雨，只有山區會下雨', '山區坡度陡，水流速度較快且重力影響大，侵蝕搬運力更強', '平地的土壤完全不會被水移動'],
+            ans: 2,
+            exp: '坡度越陡，水流向下流動越急促，沖刷與帶走土石的侵蝕能力就遠大於平地。'
+          },
+          {
+            level: '中等',
+            q: '在自然課中，為了研究「坡度不同是否影響流水對地表的侵蝕」，最適合設計下列哪一種實驗？',
+            options: ['堆出兩側坡度一緩一陡的小土堆，從上方同時澆水觀察', '用吹風機分別吹不同坡度的乾土堆', '拿兩顆大小不同的石頭互相敲打', '把泥土跟石頭分別裝進兩個杯子裡泡水'],
+            ans: 0,
+            exp: '利用「同一座土堆、兩邊不同坡度」進行模擬對比實驗，才能清楚觀察坡度對流水侵蝕、搬運、堆積的影響。'
+          },
+          {
+            level: '困難',
+            q: '假設在高雄月世界的山坡上種植了大量抓地力強的植被，與原本光禿禿的泥岩坡面相比，溝紋的形成速度會如何變化？',
+            options: ['形成速度會變快，因為樹葉會製造更多雨水', '完全沒有差別，因為植物根系不會影響水流', '溝紋會立刻消失並變成堅硬的花崗岩', '形成速度會變慢，因為植物能減緩雨水沖刷並固定土壤'],
+            ans: 3,
+            exp: '植被的枝葉能緩衝雨水撞擊，根系也能抓緊土壤、減緩地表逕流速度，是水土保持減輕侵蝕的重要方法。'
+          }
+        ]
+      },
+      {
+        id: 'p74',
+        page: 'P.74',
+        activity: 'act1',
+        activityLabel: '活動 1-2｜實驗操作',
+        title: '小土堆實驗設計（陡坡 vs 緩坡）',
+        summary: '動手操作模擬實驗：用泥沙與石頭堆出兩邊不同坡度的土堆，從上方澆水並觀察三作用。',
+        icon: '🧪',
+        color: 'from-emerald-600 to-cyan-600',
+        notes: [
+          '實驗步驟：① 堆出小土堆（一邊較緩坡、一邊較陡坡）→ ② 從上方澆水觀察。',
+          '觀察三大項目：侵蝕作用（上方泥沙減少）、搬運作用（泥沙向下移動）、堆積作用（低處泥沙變多）。',
+          '科學變因：「坡度」是操縱變因；泥沙材料種類與澆水方式應保持相同（控制變因）。'
+        ],
+        animHint: '互動實驗台：點擊「開始澆水實驗」，比較緩坡與陡坡的水流速度與堆積差異！',
+        questions: [
+          {
+            level: '簡單',
+            q: '在小土堆實驗中，觀察「土堆上方的石頭或泥沙哪一邊減少較明顯」，主要是為了檢驗流水的哪一種作用？',
+            options: ['搬運作用', '堆積作用', '侵蝕作用', '風化作用'],
+            ans: 2,
+            exp: '高處材料被水流沖刷帶走而「減少」，對應的正是流水的「侵蝕作用」。'
+          },
+          {
+            level: '中等',
+            q: '實驗紀錄表中要觀察「石頭或泥沙在盤底哪個地方有明顯變多」，這是在記錄哪一種流水作用？',
+            options: ['搬運作用', '侵蝕作用', '凝結作用', '堆積作用'],
+            ans: 3,
+            exp: '材料在低處停下來並「明顯變多」，代表水流速度減弱所產生的「堆積作用」。'
+          },
+          {
+            level: '中等',
+            q: '設計「坡度對小土堆影響」的對比實驗時，下列哪一個項目是我們刻意改變的「操縱變因」？',
+            options: ['實驗使用的泥沙種類', '坡面的陡緩程度', '放置小土堆的實驗盤大小', '澆水的水量與時間'],
+            ans: 1,
+            exp: '這個實驗要比較坡度不同造成的效果，因此「坡度陡緩」是唯一的操縱變因，其餘條件應盡量保持一致。'
+          },
+          {
+            level: '中等',
+            q: '如果同學在倒水時，刻意把水全部倒在「較緩坡」那一側，幾乎沒有流過「較陡坡」，這樣的實驗會出現什麼問題？',
+            options: ['兩邊水量不公平，無法準確比較坡度對侵蝕的影響', '會讓小土堆變得更堅固', '可以更清楚看出陡坡侵蝕比較強', '水會自動從緩坡流到陡坡去'],
+            ans: 0,
+            exp: '若兩邊獲得的水量不同，就同時改變了「水量」與「坡度」兩個變因，實驗結果將不具科學公信力。'
+          },
+          {
+            level: '困難',
+            q: '如果在小土堆中同時混入「大石頭、細砂與黏土」，從上方澆水後最容易被沖出且率先在土堆頂端消失的是什麼？',
+            options: ['體積最大、最重的大石頭', '全部材料會在同一秒同時消失', '沒有任何材料會被沖走', '顆粒較細小、較輕的細砂與黏土'],
+            ans: 3,
+            exp: '顆粒越小、重量越輕的泥沙越容易被水流克服重力並帶走；較大的石頭則較容易留在原本的高處。'
+          }
+        ]
+      },
+      {
+        id: 'p75',
+        page: 'P.75',
+        activity: 'act1',
+        activityLabel: '活動 1-2｜實驗結果與結論',
+        title: '小土堆實驗結論：坡度與顆粒遠近',
+        summary: '歸納實驗結果：坡度越大流失越快越多；顆粒越小的泥沙會被搬運堆積在越遠的地方！',
+        icon: '📊',
+        color: 'from-violet-500 to-fuchsia-600',
+        notes: [
+          '當地形坡度越大，石頭與泥沙的「流失速度越快、數量越多」，土堆高度會明顯降低。',
+          '較大、較重的石頭多留在高處或坡腳附近；顆粒「越小」的泥沙會被搬運、堆積在「越遠」的位置。',
+          '結論：「水量大小」與「坡度陡緩」都會讓地表產生不同的侵蝕、搬運、堆積變化。'
+        ],
+        animHint: '點擊「開始澆水實驗」，觀察大石頭留在高處、細砂被搬運堆積到最遠處！',
+        questions: [
+          {
+            level: '簡單',
+            q: '根據小土堆實驗的結果，坡度較陡的一側與較緩的一側相比，泥沙流失的情形如何？',
+            options: ['流失速度較快、數量較多', '陡坡完全不會流失泥沙', '兩側流失速度完全相同', '流失速度較慢、數量較少'],
+            ans: 0,
+            exp: '地形坡度越大，水流越急促，石頭及泥沙被侵蝕流失的速度越快、數量也越多。'
+          },
+          {
+            level: '中等',
+            q: '小土堆經過流水沖刷後，觀察到「離土堆最遠處」堆積的材料，通常具有什麼特徵？',
+            options: ['形狀最方正的礫石', '顆粒非常細小、重量較輕的泥沙', '與留在高處的石頭一樣大', '體積最大、最重的大石頭'],
+            ans: 1,
+            exp: '顆粒越小的泥沙越容易懸浮在水中被水流長距離攜帶，因此會堆積在最遠的地方。'
+          },
+          {
+            level: '中等',
+            q: '綜合整個實驗結果，決定小土堆高度降低多寡以及泥沙堆積遠近的兩大主要因素是什麼？',
+            options: ['小土堆放置的方向（東南西北）', '實驗室的溫度與燈光亮度', '泥沙顏色與實驗盤材質', '水量大小與坡度陡緩'],
+            ans: 3,
+            exp: '課本 P.75 總結：水量大小（影響流量）和坡度平緩或陡（影響流速），都會導致土堆產生不同變化。'
+          },
+          {
+            level: '中等',
+            q: '如果要把「小土堆實驗」的結論應用在山坡地防災，下列哪一個觀念最正確？',
+            options: ['細小的泥沙一定會停在山頂，不會沖到山下', '坡度越陡的山坡地越安全，因為水一下子就流光了', '坡度越陡的山坡地，豪雨時越容易發生土石流失，需加強水土保持', '只要把山坡上的大石頭挖光，就不會發生土石流'],
+            ans: 2,
+            exp: '坡度大代表侵蝕搬運強，因此在陡峭山坡地開發與居住的風險高，必須做好水土保持工程與防災監測。'
+          },
+          {
+            level: '困難',
+            q: '利用小土堆實驗的結論來預測一條真實的河流：從「高山上游」一直走到「平原下游」，河床上的石頭大小分布應該是？',
+            options: ['上游全是細小砂石，下游才堆滿大石頭', '上游多為大石頭，越往下游漸漸變成鵝卵石與細小砂石', '上游河床完全沒有石頭只有細泥', '上游、中游、下游的石頭大小完全一樣'],
+            ans: 1,
+            exp: '上游坡度陡、流速快，只留下搬不動的大石頭；越往下游坡度變緩、流速減慢，搬運力減弱，細小砂石才能一路被帶到最遠的下游堆積。'
+          }
+        ]
+      },
+      // ====== 活動 2：水岸地貌與天然災害 (P.76–P.83) ======
+      {
+        id: 'p76',
+        page: 'P.76',
+        activity: 'act2',
+        activityLabel: '活動 2-1｜河流的地形',
+        title: '河流上游地形與特徵',
+        summary: '認識河流上游地勢陡峭、水流湍急，以侵蝕作用為主，常見V字谷、瀑布與大石頭。',
+        icon: '🏞️',
+        color: 'from-sky-600 to-blue-700',
+        notes: [
+          '上游地形特徵：地勢陡峭、水流湍急、河道狹窄。',
+          '上游流水作用：以「侵蝕」為主，同時也有搬運作用。',
+          '常見景觀：V字谷、瀑布，河床邊多為大石頭（例如桃園市復興區巴陵以上的大漢溪上游）。'
+        ],
+        animHint: '切換「上游 / 曲流」視角，觀察急流下切與凸岸堆積、凹岸侵蝕的差異！',
+        questions: [
+          {
+            level: '簡單',
+            q: '河流「上游」的地形特徵通常是地勢陡峭、河道狹窄，且主要以哪一種流水作用為主？',
+            options: ['堆積作用', '風化作用', '蒸發作用', '侵蝕作用'],
+            ans: 3,
+            exp: '上游水流湍急、落差大，向下切割的力量最強，因此以「侵蝕作用」為主，同時伴隨搬運作用。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一組景觀與河床堆積物，最常出現在河流的「上游」？',
+            options: ['海蝕平臺、風稜石、珊瑚礁', '寬闊河道、沙洲、細小泥沙', 'V字谷、瀑布、大石頭', '平坦三角洲、潟湖、貝殼砂'],
+            ans: 2,
+            exp: '上游水流急、搬運力強，小泥沙都被沖往下游，因此留下大石頭，並形成深邃的V字谷與瀑布。'
+          },
+          {
+            level: '中等',
+            q: '課本以桃園市復興區巴陵以上的「大漢溪上游」為例，這裡的河水為什麼看起來特別湍急？',
+            options: ['因為河道非常寬闊且平坦', '因為地勢陡峭、高低落差大，重力讓水流速度加快', '因為上游的泥沙把河水擋住了', '因為這裡有很多海浪往上游推'],
+            ans: 1,
+            exp: '坡度越陡峭，水流速度越快，這與前面學過的「小土堆實驗」原理完全相通。'
+          },
+          {
+            level: '中等',
+            q: '若從河流上游走到中游、下游，河床石頭的形狀與大小通常會有什麼規律變化？',
+            options: ['由大且有稜角的巨石，漸漸變圓滑成鵝卵石，最後變成細小砂石', '從上游到下游都維持相同大小與尖銳形狀', '由細小砂石慢慢黏結成大巨石', '下游的石頭會比上游更大更尖'],
+            ans: 0,
+            exp: '石頭在被搬運滾動的過程中會互相碰撞磨圓，且顆粒越小越容易被帶到下游堆積。'
+          },
+          {
+            level: '困難',
+            q: '在河流轉彎處的「曲流」，若你想找一個「水流較慢、砂石堆積較多」且較適合觀察堆積作用的安全位置，應該選擇哪一岸？',
+            options: ['凹岸（彎道外側）', '凸岸（彎道內側）', '瀑布的正下方', '最陡峭的峽谷壁上'],
+            ans: 1,
+            exp: '曲流的「凸岸」水流較慢，以堆積作用為主；「凹岸」水流較快，會強烈侵蝕河岸使其往後退。'
+          }
+        ]
+      },
+      {
+        id: 'p81',
+        page: 'P.81',
+        activity: 'act2',
+        activityLabel: '活動 2｜海岸地形',
+        title: '海蝕地形與海積地形',
+        summary: '認識海水侵蝕形成的海蝕地形，以及搬運堆積形成的礫灘、沙灘與沙洲等海積地形。',
+        icon: '🏖️',
+        color: 'from-cyan-500 to-teal-600',
+        notes: [
+          '海蝕地形：受到海水侵蝕，外側岩體被海浪切斷或沖蝕形成的地形（如海蝕平臺、海蝕溝、海蝕拱門）。',
+          '海積地形：海水或海流帶來岩石碎屑和泥沙，經過搬運與堆積形成的地形（如礫灘、沙灘、沙洲、沙嘴）。',
+          '臺灣代表景點：臺南曾文溪口沙洲、花蓮七星潭礫石灘、屏東墾丁沙灘、澎湖吉貝島沙灘及沙嘴。'
+        ],
+        animHint: '點擊切換「海蝕地形」與「海積地形」，觀察海浪如何切割岩石與堆積沙灘！',
+        questions: [
+          {
+            level: '簡單',
+            q: '海水或海流將岩石碎屑與泥沙搬運、堆積後形成的「沙灘、礫石灘、沙洲」，統稱為什麼地形？',
+            options: ['峽谷地形', '海積地形', '海蝕地形', '火山地形'],
+            ans: 1,
+            exp: '由海水「堆積作用」形成的海岸地形稱為「海積地形」，例如墾丁沙灘、七星潭礫石灘與曾文溪口沙洲。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一個臺灣著名景點，屬於「海水侵蝕」為主所形成的海蝕地形特徵？',
+            options: ['海蝕拱門與海蝕平臺', '臺南市曾文溪出海口沙洲', '澎湖縣吉貝島的沙嘴', '花蓮縣新城鄉七星潭礫石灘'],
+            ans: 0,
+            exp: '海蝕平臺、海蝕溝與海蝕拱門皆是由海浪長期侵蝕岩石所形成；其餘三者則為海積地形。'
+          },
+          {
+            level: '中等',
+            q: '比較花蓮「七星潭礫石灘」與屏東「墾丁沙灘」，這兩處的堆積物並不相同，主要原因是什麼？',
+            options: ['所有的海岸堆積物本來就一定會一樣大', '七星潭從來沒有海浪拍打', '各地岩層性質與水流、海浪搬運能量不同，導致堆積顆粒大小不同', '墾丁的沙子是由工廠倒進海裡的'],
+            ans: 2,
+            exp: '課本 P.81 討論重點：不同海岸地形的母岩、河流帶來的沙源與海浪強度不同，因此形成的堆積物顆粒（礫石或細沙）也不同。'
+          },
+          {
+            level: '中等',
+            q: '澎湖縣白沙鄉吉貝島著名的「沙嘴」景觀，主要是哪一種外力作用造成的？',
+            options: ['植物根系把海底石頭推上來', '海流與海浪長期搬運、堆積泥沙', '地底岩漿噴發冷卻', '強烈地震讓海床瞬間裂開'],
+            ans: 1,
+            exp: '沙嘴是海流攜帶泥沙在海岸轉折處逐漸延伸堆積而成的海積地形。'
+          },
+          {
+            level: '困難',
+            q: '為了保護珍貴的海積地形（如沙灘、沙洲）與海蝕地形（如女王頭、海蝕拱門），下列哪一種觀念最正確？',
+            options: ['把海岸全部鋪滿水泥消波塊能讓自然景觀恢復原貌', '在沙灘上開挖大量砂石不會影響海岸線', '海浪會自己把被敲碎的岩石在隔天黏回去', '這些地貌都需要極長時間才能形成，應避免人為破壞與隨意開發'],
+            ans: 3,
+            exp: '課本強調：流水、風、波浪長時間塑造的地貌是大自然珍貴的寶藏，我們應該好好保護，不可隨意破壞。'
+          }
+        ]
+      },
+      {
+        id: 'p82',
+        page: 'P.82',
+        activity: 'act2',
+        activityLabel: '生活中的科學｜天然災害',
+        title: '臺灣常見的天然災害與統計',
+        summary: '認識臺灣位於環太平洋地震帶與颱風路徑上，了解歷年各類天然災害所占的比例。',
+        icon: '🌀',
+        color: 'from-rose-500 to-orange-600',
+        notes: [
+          '臺灣地處環太平洋地震帶及颱風主要路徑，具有地質脆弱、山高水急、蓄水不易與土地密集開發等特性。',
+          '1958–2022年臺灣天然災害比例：颱風 65.0%、水患/水災（豪雨）23.5%、地震 8.7%、其他 2.8%。',
+          '當風和水的量「變大、變多」（颱風、洪水、山崩）或「缺少」（乾旱）時，都可能形成天然災害。'
+        ],
+        animHint: '點擊圓餅圖上的各類災害按鈕，動態檢視比例與成因！',
+        questions: [
+          {
+            level: '簡單',
+            q: '根據課本引用的內政部消防署資料（1958–2022年），臺灣歷年發生比例「最高」的天然災害是哪一種？',
+            options: ['颱風災害（65.0%）', '地震災害（8.7%）', '其他災害（2.8%）', '水患／水災（23.5%）'],
+            ans: 0,
+            exp: '臺灣位於颱風侵襲的主要路徑上，歷年天然災害中以「颱風災害」占 65.0% 比例最高。'
+          },
+          {
+            level: '中等',
+            q: '綜合統計資料，與「大量風雨和水患」直接相關的兩大災害（颱風＋水患/水災）合計約占臺灣天然災害的多少？',
+            options: ['約 11.5%', '約 50.0%', '約 88.5%', '約 23.5%'],
+            ans: 2,
+            exp: '颱風（65.0%）加上水患／水災（23.5%）合計高達 88.5%，顯示強風豪雨是臺灣最主要的天然災害來源。'
+          },
+          {
+            level: '中等',
+            q: '為什麼課本說「當風和水的量『缺少』時」，也會形成天然災害？',
+            options: ['沒有下雨時地面會自動發生大地震', '長時間缺少降水或水源補充不足，容易形成「乾旱」影響民生與農業', '缺水會讓山區立刻發生土石流', '沒有風時太陽會停止照耀大地'],
+            ans: 1,
+            exp: '水太多會成災（洪水、土石流），水太少也會成災（乾旱），維持水循環的平衡非常重要。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一項「不是」臺灣發生天然災害時往往災情嚴重的主要環境特性？',
+            options: ['地質脆弱、山高水急', '地勢非常平坦且從不下雨', '土地密集開發、蓄水不易', '位於環太平洋地震帶與颱風路徑上'],
+            ans: 1,
+            exp: '臺灣恰好相反，山高水急、雨量集中且人口土地開發密集，因此面對颱風豪雨與地震時更需做好防災準備。'
+          },
+          {
+            level: '困難',
+            q: '若未來氣候變遷導致「短時間強降雨更頻繁、乾旱期更長」，對臺灣的地貌與天然災害最可能帶來什麼雙重挑戰？',
+            options: ['臺灣的海岸線會不再受到侵蝕', '颱風與水災會因此完全消失', '山區的土石流會自動變成平坦農田', '豪雨時山崩與洪水風險增加，無雨時乾旱缺水問題也更嚴重'],
+            ans: 3,
+            exp: '極端氣候使水量變化加劇，豐水期更容易引發侵蝕、山崩與水患，枯水期則容易面臨蓄水不足的乾旱。'
+          }
+        ]
+      },
+      {
+        id: 'p83',
+        page: 'P.83',
+        activity: 'act2',
+        activityLabel: '生活中的科學｜防災避難',
+        title: '疏散避難地圖與水土保持',
+        summary: '學會查詢住家附近的疏散避難地圖，認識地震、海嘯、水災與土石流避難收容處所圖例。',
+        icon: '🧭',
+        color: 'from-emerald-600 to-teal-700',
+        notes: [
+          '查詢步驟：① 搜尋「疏散避難地圖」→ ② 依自家縣市找到對應地圖 → ③ 事前與家人確認避難收容處所與路線。',
+          '避難收容處所分為「室內避難」與「室外避難」，分別對應地震、海嘯、水災與土石流等災害圖例。',
+          '平時做好水土保持工作，並認識防災避難方式，才能有效降低天然災害造成的損害。'
+        ],
+        animHint: '點擊下方 4 種災害情境按鈕，模擬選擇正確的避難應變方式！',
+        questions: [
+          {
+            level: '簡單',
+            q: '當我們想事先了解住家周圍的避難收容處所位置時，應該上網查詢哪一種工具？',
+            options: ['疏散避難地圖', '星座觀測圖', '公車時刻表', '全國美食地圖'],
+            ans: 0,
+            exp: '課本 P.83 步驟教學：透過搜尋「疏散避難地圖」，可依自家縣市查詢周圍的避難收容處所。'
+          },
+          {
+            level: '中等',
+            q: '為什麼防災宣導強調要「事先」和家人一起查好避難收容處所與路線，而不是等災害發生才查？',
+            options: ['因為地圖只有在晴天的時候才能打開', '災害來臨時可能停電斷網且情況緊急，事先規劃才能迅速安全避難', '因為避難處所只在災害前一天才開放查詢', '因為家人只有假日才會記得路名'],
+            ans: 1,
+            exp: '提前準備好路線與集合地點，能在警報發布的第一時間冷靜撤離，保護自己與家人的安全。'
+          },
+          {
+            level: '中等',
+            q: '在疏散避難地圖的圖例中，若某處標示為「適用海嘯災害」的避難地點，通常應具備什麼條件？',
+            options: ['地下室最底層的停車場', '緊鄰海邊沙灘的涼亭', '河床正中央的沙洲上', '地勢較高且遠離海岸線的安全處所'],
+            ans: 3,
+            exp: '海嘯發生時海水會迅速湧入低窪海岸，因此必須往地勢較高處避難。'
+          },
+          {
+            level: '中等',
+            q: '當颱風警報發布且山區持續降下超大豪雨，住在土石流潛勢溪流附近的居民應該怎麼做？',
+            options: ['跑到溪邊觀察土石流有多壯觀', '躲到靠近山坡陡壁的房子地下室', '配合政府疏散指示，提早前往適用的避難收容處所', '留在原地等溪水變色再慢慢收拾'],
+            ans: 2,
+            exp: '土石流移動速度快、破壞力極強，必須依避難地圖與警報提早撤離至安全場所。'
+          },
+          {
+            level: '困難',
+            q: '為什麼「平時做好水土保持」能有效減輕颱風豪雨帶來的災害損害？',
+            options: ['水土保持會讓山區的坡度瞬間變成零度', '水土保持可以阻止颱風靠近臺灣', '植被與水土保持設施能減緩水流侵蝕、穩固坡地土壤，降低土石流與崩塌風險', '只要種一棵樹就能吸乾整個颱風的雨量'],
+            ans: 2,
+            exp: '雖然無法阻止颱風形成，但良好的水土保持能減弱流水的侵蝕與搬運作用，大幅降低坡地災害的規模與傷亡。'
+          }
+        ]
+      },
+      // ====== 活動 3：地表組成與化石 (P.84–P.99) ======
+      {
+        id: 'p85',
+        page: 'P.85',
+        activity: 'act3',
+        activityLabel: '活動 3-1｜認識岩石',
+        title: '岩石的三大分類與成因',
+        summary: '依照形成原因，將組成地殼的岩石分為火成岩、沉積岩與變質岩三大類。',
+        icon: '🌋',
+        color: 'from-orange-500 to-red-600',
+        notes: [
+          '火成岩：岩漿侵入地殼或噴出地表後冷卻凝固形成（如安山岩、花崗岩、玄武岩）。',
+          '沉積岩：地表岩石碎屑與土壤經過風化、侵蝕、搬運、沉積、壓密作用形成（如石灰岩、頁岩、砂岩）。',
+          '變質岩：地底岩石受到「高溫、高壓」改變原結構或組織形成（如大理岩、板岩、片麻岩）。'
+        ],
+        animHint: '點擊切換「火成岩 / 沉積岩 / 變質岩」，觀察三大岩石的形成過程！',
+        questions: [
+          {
+            level: '簡單',
+            q: '依照岩石的形成原因，科學家將岩石主要分成哪三大類？',
+            options: ['火成岩、沉積岩、變質岩', '硬岩石、軟岩石、浮石', '花崗岩、石灰岩、大理岩', '大石頭、小石頭、細砂'],
+            ans: 0,
+            exp: '課本 P.85 指出：依照成因不同，岩石分為火成岩、沉積岩與變質岩三大類。'
+          },
+          {
+            level: '中等',
+            q: '澎湖常見的玄武岩與連江縣的花崗岩，都是由岩漿冷卻凝固所形成，它們屬於哪一類岩石？',
+            options: ['火成岩', '沉積岩', '化石', '變質岩'],
+            ans: 0,
+            exp: '岩漿侵入地殼內部或流出地表冷卻凝固而成的岩石，稱為火成岩。'
+          },
+          {
+            level: '中等',
+            q: '地底下的岩石在受到什麼條件的作用下，會改變原來的結構或組織而成為「變質岩」？',
+            options: ['植物根系撐裂', '高溫與高壓', '風力與陽光照射', '雨水與土壤混合'],
+            ans: 1,
+            exp: '變質岩（如大理岩、板岩、片麻岩）是地底岩石經過高溫與高壓變質而成的。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一組岩石「全部」都屬於由碎屑堆積壓密而成的沉積岩？',
+            options: ['安山岩、花崗岩、玄武岩', '水晶、石墨、硫磺', '石灰岩、頁岩、砂岩', '大理岩、板岩、片麻岩'],
+            ans: 2,
+            exp: '石灰岩、頁岩與砂岩皆是由碎屑沉積壓密形成的沉積岩。'
+          },
+          {
+            level: '困難',
+            q: '太魯閣峽谷著名的「大理岩」是由原本的「石灰岩」在地底深處經過高溫高壓轉變而來。這代表岩石在地球上具有什麼特性？',
+            options: ['沉積岩永遠不會變成變質岩', '大理岩是由岩漿直接噴出地表冷卻形成的', '石灰岩只要泡在河水裡一天就會變成大理岩', '不同類別的岩石在特定地質條件下可以互相轉變'],
+            ans: 3,
+            exp: '地殼中的岩石會經歷岩石循環，沉積岩（石灰岩）受高溫高壓作用後可轉變為變質岩（大理岩）。'
+          }
+        ]
+      },
+      {
+        id: 'p86',
+        page: 'P.86–87',
+        activity: 'act3',
+        activityLabel: '活動 3-2｜礦物',
+        title: '岩石的組成與常見礦物特徵',
+        summary: '了解岩石是礦物的集合體，觀察方解石、石英、長石、雲母、石墨、硫磺與滑石的特徵。',
+        icon: '💎',
+        color: 'from-violet-500 to-purple-600',
+        notes: [
+          '岩石是礦物的集合體：石灰岩主要是由「方解石」組成；花崗岩則由「長石、黑雲母/白雲母、石英」等礦物組成。',
+          '觀察礦物的方法：除了顏色與透明感，也可以聞氣味（如硫磺有特殊氣味）或觸摸質感（如滑石摸起來滑滑的）。'
+        ],
+        animHint: '點擊「石灰岩」或「花崗岩」，透視分解出組成它們的礦物顆粒！',
+        questions: [
+          {
+            level: '簡單',
+            q: '花崗岩表面常可以看到白、黑、褐紅等不同顏色的顆粒，這說明了什麼科學概念？',
+            options: ['每一塊岩石都只能由一種礦物組成', '花崗岩是被人類用油漆染色的', '花崗岩是由多種不同的礦物所組成的集合體', '花崗岩裡面混入了很多塑膠顆粒'],
+            ans: 2,
+            exp: '花崗岩是由石英（白色半透明）、黑雲母/白雲母（黑色或薄片）、長石（褐紅色）等礦物組成的。'
+          },
+          {
+            level: '中等',
+            q: '高雄壽山常見的「石灰岩」，主要是由哪一種乳白色顆粒狀的礦物所組成？',
+            options: ['石英', '方解石', '石墨', '硫磺'],
+            ans: 1,
+            exp: '課本 P.86 指出：石灰岩主要是由方解石所組成的。'
+          },
+          {
+            level: '中等',
+            q: '在花崗岩中，呈現「白色且有點透明」的礦物顆粒是哪一種？',
+            options: ['滑石', '黑雲母', '長石', '石英'],
+            ans: 3,
+            exp: '花崗岩中：白色半透明為石英、黑色為黑雲母、褐紅色為長石。'
+          },
+          {
+            level: '中等',
+            q: '觀察課本 P.87 的多種礦物時，下列哪一種礦物摸起來「滑滑的」且硬度最小？',
+            options: ['滑石', '長石', '方解石', '石英'],
+            ans: 0,
+            exp: '滑石摸起來有明顯滑膩感，是莫氏硬度表上最軟（硬度 1）的礦物。'
+          },
+          {
+            level: '困難',
+            q: '如果同學撿到一塊不知名的礦物，它「呈黃色且聞起來有特殊刺鼻氣味」，我們最有可能初步推論它是哪一種礦物？',
+            options: ['硫磺', '石英', '方解石', '白雲母'],
+            ans: 0,
+            exp: '硫磺呈現淡黃至鮮黃色，且具有特殊的氣味（常見於火山地區如大屯火山群）。'
+          }
+        ]
+      },
+      {
+        id: 'p88',
+        page: 'P.88–89',
+        activity: 'act3',
+        activityLabel: '活動 3-2｜礦物硬度',
+        title: '莫氏硬度表與刻劃實驗',
+        summary: '認識莫氏硬度（1～10），並透過兩種礦物「互相刻劃」來比較抵抗磨損的能力。',
+        icon: '🔬',
+        color: 'from-slate-600 to-indigo-700',
+        notes: [
+          '莫氏硬度由德國礦物學家莫斯在 1812 年提出，用 10 種標準礦物區分硬度：滑石(1)最軟，金剛石(10)最硬。',
+          '比較方法：將兩種礦物互相刻劃，表面被劃出「痕跡」或產生粉末的礦物「較軟」，另一種則「較硬」。',
+          '也可以用身邊物品（如指甲、硬幣、小刀）輔助測試礦物的相對硬度。'
+        ],
+        animHint: '選擇兩種礦物互相刻劃，即時觀察哪一顆礦物會留下刮痕與粉末！',
+        questions: [
+          {
+            level: '簡單',
+            q: '在莫氏硬度表中，最軟（硬度 1）與最硬（硬度 10）的標準礦物分別是？',
+            options: ['石墨、石英', '石膏、黃玉', '滑石、金剛石', '方解石、剛玉'],
+            ans: 2,
+            exp: '莫氏硬度從最軟的滑石（1）排序到最硬的金剛石（10）。'
+          },
+          {
+            level: '中等',
+            q: '將「石英（硬度 7）」與「方解石（硬度 3）」互相刻劃後，實驗結果會是什麼？',
+            options: ['石英表面會留下刮痕，表示方解石比石英硬', '方解石表面會留下刮痕，表示石英比方解石硬', '兩者都不會留下任何痕跡', '石英會被方解石磨成粉末'],
+            ans: 1,
+            exp: '硬度大的礦物可以在硬度小的礦物表面刻劃出痕跡，因此方解石會被刮傷。'
+          },
+          {
+            level: '中等',
+            q: '拿「礦物 A」去刻劃「礦物 B」，結果「礦物 A」表面出現了刮痕與粉末。這代表兩者的硬度關係為何？',
+            options: ['無法從實驗判斷', '礦物 A 比礦物 B 硬', '兩種礦物硬度一樣大', '礦物 B 比礦物 A 硬'],
+            ans: 3,
+            exp: '不論誰去劃誰，只要表面「被劃出痕跡、磨出粉末」的那一方就比較軟。'
+          },
+          {
+            level: '中等',
+            q: '為什麼生活中許多家庭喜歡使用「石英地磚」而不是「滑石地磚」？',
+            options: ['因為石英硬度高（約7級）、耐磨損，滑石太軟容易被刮傷', '因為石英地磚可以拿來當鉛筆寫字', '因為石英比滑石更容易溶於水', '因為滑石比石英更難找到'],
+            ans: 0,
+            exp: '硬度大小與抵抗磨損的能力直接相關；地磚需要承受長期踩踏，因此選用高硬度的石英材質。'
+          },
+          {
+            level: '困難',
+            q: '已知「指甲硬度約 2.5」、「硬幣硬度約 3.5」。如果一塊未知礦物「指甲劃不動，但硬幣可以劃出痕跡」，它的硬度範圍最可能是？',
+            options: ['大於 7（例如石英，硬度 7）', '等於 10（例如金剛石）', '介於 2.5 到 3.5 之間（例如方解石，硬度 3）', '小於 2.5（例如滑石，硬度 1）'],
+            ans: 2,
+            exp: '指甲劃不動代表比指甲硬（>2.5）；硬幣能劃動代表比硬幣軟（<3.5），因此最可能是硬度 3 的方解石。'
+          }
+        ]
+      },
+      {
+        id: 'p90',
+        page: 'P.90–91',
+        activity: 'act3',
+        activityLabel: '活動 3-3｜生活應用',
+        title: '岩石與礦物的生活應用',
+        summary: '認識石墨、石英、板岩、石灰岩、花崗岩與硫磺在生活中的各種用途與特性對應。',
+        icon: '🏗️',
+        color: 'from-amber-600 to-yellow-600',
+        notes: [
+          '石墨：顏色黑、硬度小 → 鉛筆筆心原料。',
+          '石英：結晶良好稱為「水晶」→ 加工成飾品。',
+          '板岩：易堆疊且質地堅硬 → 原住民族石板屋建材。',
+          '石灰岩（主要含方解石）→ 製作水泥；花崗岩（硬度高）→ 牆壁地板建材；硫磺（易燃）→ 製作火藥。'
+        ],
+        animHint: '點擊上方岩石或礦物按鈕，配對它在日常生活中的用途！',
+        questions: [
+          {
+            level: '簡單',
+            q: '我們平常書寫用的「鉛筆筆心」，主要是利用哪一種顏色黑、硬度小的礦物製成的？',
+            options: ['石墨', '石英', '滑石', '硫磺'],
+            ans: 0,
+            exp: '石墨顏色黑且硬度小，摩擦紙張時容易留下痕跡，因此適合當鉛筆筆心。'
+          },
+          {
+            level: '中等',
+            q: '臺灣許多原住民族（如魯凱族、排灣族）傳統會選用「板岩」來蓋石板屋，主要看重板岩的哪兩項特性？',
+            options: ['顏色透明且像水晶一樣亮', '會溶於水且能製成水泥', '非常柔軟且容易燃燒', '容易成片堆疊且質地堅硬'],
+            ans: 3,
+            exp: '板岩屬於變質岩，具有片狀容易堆疊且質地堅硬耐用的特性，非常適合當作建築材料。'
+          },
+          {
+            level: '中等',
+            q: '「石灰岩」主要是由方解石所組成，在現代建築工業中，它是製作哪一種重要材料的原料？',
+            options: ['鉛筆筆心', '煙火火藥', '水泥', '水晶飾品'],
+            ans: 2,
+            exp: '石灰岩是製造水泥的主要原料，也是蓋房子與鋪路不可或缺的資源。'
+          },
+          {
+            level: '中等',
+            q: '煙火能發出絢麗的爆發效果，是因為製作火藥的原料中加入了哪一種「容易燃燒」的礦物？',
+            options: ['硫磺', '白雲母', '方解石', '石墨'],
+            ans: 0,
+            exp: '硫磺易燃，因此常被用來作為製作火藥的原料之一。'
+          },
+          {
+            level: '困難',
+            q: '如果有人想用「石墨」來代替「花崗岩」當作大樓一樓人來人往的地板建材，你認為適合嗎？為什麼？',
+            options: ['不適合，因為石墨遇水會立刻爆炸', '不適合，因為石墨硬度太小、容易磨損掉色，無法承受長期踩踏', '非常適合，因為石墨比花崗岩更堅硬耐磨', '非常適合，因為石墨透明美觀像水晶一樣'],
+            ans: 1,
+            exp: '材料選擇必須依據特性：花崗岩硬度高、耐磨耐重，才適合當地板建材；石墨太軟易磨損。'
+          }
+        ]
+      },
+      {
+        id: 'p92',
+        page: 'P.92–93',
+        activity: 'act3',
+        activityLabel: '活動 3-4｜風化與土壤',
+        title: '風化作用與土壤的形成',
+        summary: '認識陽光、空氣、水、生物與冷熱變化如何破壞岩石，並與生物遺體混合形成土壤。',
+        icon: '🌱',
+        color: 'from-lime-600 to-emerald-700',
+        notes: [
+          '風化作用：岩石長期受陽光、空氣、水、生物活動或氣候冷熱變化影響，由堅硬變鬆散碎裂成小顆粒。',
+          '常見現象：表面與內部顏色不同、洋蔥狀剝落、鉛筆狀剝落、表面粉碎成小石塊。',
+          '土壤組成：岩石風化後的碎屑 ＋ 生物遺體（枯葉、小動物遺體）腐化分解後的物質。'
+        ],
+        animHint: '點擊「加速風化與分解」，觀察大岩石如何變成肥沃土壤並長出植物！',
+        questions: [
+          {
+            level: '簡單',
+            q: '曝露在戶外的岩石，長期受到陽光、空氣、水與冷熱變化影響而慢慢碎裂成小顆粒，這稱為什麼作用？',
+            options: ['火山作用', '堆積作用', '搬運作用', '風化作用'],
+            ans: 3,
+            exp: '風化作用是破壞岩石的一種作用，會使大塊岩石逐漸變成鬆散的碎屑。'
+          },
+          {
+            level: '中等',
+            q: '在校園裡收集土壤觀察時，除了岩石風化後的小石頭與泥土外，通常還能找到下列什麼物質？',
+            options: ['純金打造的寶石', '尚未冷卻的滾燙岩漿', '枯葉與小動物遺體腐化分解後的物質', '只有水，沒有任何生物痕跡'],
+            ans: 2,
+            exp: '土壤是「岩石風化碎屑」與「生物遺體腐化分解物質」經過長時間混合而成的。'
+          },
+          {
+            level: '中等',
+            q: '課本 P.92 展示的風化現象中，有些岩石會出現像「一層一層剝開」的外觀，這被稱為什麼？',
+            options: ['壺穴鑽蝕', 'V字谷下切', '洋蔥狀剝落', '沙洲堆積'],
+            ans: 2,
+            exp: '岩石受到冷熱交替或風化作用影響，表層會像洋蔥一樣層層剝落，稱為洋蔥狀剝落。'
+          },
+          {
+            level: '中等',
+            q: '土壤對於陸地上的植物與動物生存有什麼重要貢獻？',
+            options: ['只會讓動物走路變髒，對生態沒有幫助', '提供植物生長並吸收礦物質，讓動物也間接獲得維持生命的養分', '土壤只能拿來蓋房子，不能種植作物', '植物其實不需要土壤與水分就能在純鐵板上生長'],
+            ans: 1,
+            exp: '植物透過根吸收土壤中的礦物質與水分，動物則透過吃植物或其它動物間接攝取養分。'
+          },
+          {
+            level: '困難',
+            q: '如果地球上所有的岩石突然都「完全不再發生風化作用」，經過很久很久以後，對陸地生態系最可能造成什麼影響？',
+            options: ['難以補充新的土壤礦物質，植物生長受限，進而影響整個食物網', '所有的植物會長得比以前更大更茂密', '河水裡會出現更多大石頭與泥沙', '地球上的土壤會自己越變越厚'],
+            ans: 0,
+            exp: '風化作用是形成土壤與釋放礦物質的關鍵起點，沒有風化就難以維持肥沃的土壤與陸地生態。'
+          }
+        ]
+      },
+      {
+        id: 'p94',
+        page: 'P.94–97',
+        activity: 'act3',
+        activityLabel: '活動 3-5｜化石與科學閱讀',
+        title: '化石的秘密與蜂巢風化',
+        summary: '認識實體化石與生痕化石的差別，以及野柳海岸奇特的蜂巢風化（鹽結晶推擠）原理。',
+        icon: '🦖',
+        color: 'from-teal-600 to-cyan-700',
+        notes: [
+          '化石：古生物遺留在「沉積岩」中的遺骸或活動痕跡，分為「實體化石」（骨骼、外殼等）與「生痕化石」（腳印、印痕等）。',
+          '研究化石可以推斷古生物的形貌、生活環境，甚至從地層年代推測生物的演化過程。',
+          '蜂巢風化（蜂窩狀風化）：海邊含鹽水分滲入岩縫，日晒蒸發後「鹽結晶脹大」將砂粒往外推，重複形成像蜂巢的小坑洞。'
+        ],
+        animHint: '點擊切換「化石形成」與「蜂巢風化鹽結晶」，觀察微觀地質變化！',
+        questions: [
+          {
+            level: '簡單',
+            q: '遠古時代的動植物遺骸或活動痕跡，大多被保存在哪一類岩石中而形成「化石」？',
+            options: ['沉積岩', '熔岩流', '變質岩', '火成岩'],
+            ans: 0,
+            exp: '火成岩高溫、變質岩高溫高壓都會破壞生物遺體；只有層層堆積壓密的「沉積岩」最能保存化石。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一個例子屬於「生痕化石」而非「實體化石」？',
+            options: ['恐龍的頭骨與大腿骨化石', '古代魚類完整的骨骼化石', '恐龍在地層中留下的腳印或無硬殼生物的印痕', '海膽堅硬的外殼化石'],
+            ans: 2,
+            exp: '保留堅硬骨骼、外殼的是「實體化石」；保留活動痕跡（如腳印）或軟體印痕的是「生痕化石」。'
+          },
+          {
+            level: '中等',
+            q: '科學家研究臺灣高雄柴山的海膽化石與屏東恆春的魚頭化石，最能幫助我們推測什麼資訊？',
+            options: ['明天會不會下雨或吹東北季風', '古生物的身體構造，以及該地區古代可能曾是海洋環境', '岩石的莫氏硬度是多少', '恐龍最喜歡的顏色'],
+            ans: 1,
+            exp: '在山區（如柴山）發現海洋生物化石，說明過去這裡曾是海洋環境，後來才因地殼抬升變成陸地。'
+          },
+          {
+            level: '中等',
+            q: '海邊砂岩上常見像蜂巢一樣佈滿小洞的「蜂巢風化」景觀，最主要的形成原因是什麼？',
+            options: ['海鳥用尖嘴把岩石啄出小洞', '遊客拿電鑽在岩石上鑽洞', '海邊的蜜蜂在岩石上築巢', '海水蒸發後，岩縫中的鹽結晶脹大把砂粒往外推擠'],
+            ans: 3,
+            exp: '課本科學閱讀 P.96 指出：鹽水滲入岩縫，水分蒸發後「鹽結晶脹大」將砂粒逐漸往外推，長期重複形成蜂巢狀坑洞。'
+          },
+          {
+            level: '困難',
+            q: '除了主要的「鹽分結晶」之外，下列哪一組環境因素也會一起協助形成海邊或沙漠的蜂巢風化小洞？',
+            options: ['植物根系黏合與地殼下沉', '火山噴發與岩漿冷卻', '風蝕、日夜溫差（溫度變化）與水反覆滲入再蒸發', '高壓變質作用與冰河搬運'],
+            ans: 2,
+            exp: '課本 P.97 指出：這類風化常見於高蒸發、乾溼循環地區，風蝕、溫度變化、水反覆蒸發甚至微生物都會共同參與。'
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. 狀態管理與 localStorage 儲存機制
+    // ==========================================
+    const STORAGE_KEY = 'unit3_nature6a_progress_v1';
+    let userProgress = {};
+    let currentPageIndex = 0;
+    let currentQIndex = 0;
+    let currentFilter = 'all';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) userProgress = JSON.parse(raw) || {};
+      } catch (e) {
+        userProgress = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+      } catch (e) {}
+      updateHeaderStats();
+      renderCards();
+    }
+
+    function getPageStats(pageId) {
+      const rec = userProgress[pageId] || {};
+      const keys = Object.keys(rec);
+      const answered = keys.length;
+      const correct = keys.filter(k => rec[k] && rec[k].correct).length;
+      return { answered, correct };
+    }
+
+    function showToast(text, icon = 'ℹ️') {
+      const toast = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      const toastText = document.getElementById('toast-text');
+      if (!toast) return;
+      toastIcon.textContent = icon;
+      toastText.textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    // ==========================================
+    // 4. 儀表板統計與卡片渲染
+    // ==========================================
+    function updateHeaderStats() {
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      const totalQuestions = PAGES_DATA.length * 5;
+
+      PAGES_DATA.forEach(p => {
+        const s = getPageStats(p.id);
+        totalAnswered += s.answered;
+        totalCorrect += s.correct;
+      });
+
+      const progressText = document.getElementById('overall-progress-text');
+      const progressBar = document.getElementById('overall-progress-bar');
+      const totalStarsEl = document.getElementById('total-stars');
+
+      if (progressText) progressText.textContent = `${totalAnswered} / ${totalQuestions} 題`;
+      if (progressBar) progressBar.style.width = `${Math.round((totalAnswered / totalQuestions) * 100)}%`;
+      if (totalStarsEl) totalStarsEl.textContent = totalCorrect;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      if (!grid) return;
+
+      const filtered = PAGES_DATA.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+        if (currentFilter === 'all') return true;
+        return p.activity === currentFilter;
+      });
+
+      grid.innerHTML = filtered.map(({ p, idx }) => {
+        const stats = getPageStats(p.id);
+        const pct = Math.round((stats.answered / 5) * 100);
+        const isDone = stats.answered === 5;
+        const statusBadge = isDone
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-black">✅ 已完成 ${stats.correct}/5</span>`
+          : stats.answered > 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-black">進行中 ${stats.answered}/5</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">尚未挑戰</span>`;
+
+        return `
+          <button onclick="AudioSys.click(); openModal(${idx});" class="group text-left bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col active:scale-[0.98]">
+            <div class="h-24 bg-gradient-to-br ${p.color} p-4 flex items-start justify-between relative overflow-hidden">
+              <span class="px-2.5 py-1 rounded-lg bg-white/25 backdrop-blur-sm text-white text-xs font-black tracking-wide">${p.page}</span>
+              <span class="text-4xl drop-shadow-md group-hover:scale-110 transition-transform duration-300">${p.icon}</span>
+              <div class="absolute -bottom-6 -right-6 w-20 h-20 rounded-full bg-white/10"></div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold text-slate-400">${p.activityLabel}</span>
+                ${statusBadge}
+              </div>
+              <h3 class="font-bold text-slate-800 text-base leading-snug group-hover:text-sky-700 transition">${p.title}</h3>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed flex-1">${p.summary}</p>
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1">
+                  <span>作答進度</span>
+                  <span class="text-amber-600">⭐ ${stats.correct} 顆星</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-400 to-sky-500 transition-all duration-500" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 5. 每頁專屬互動動畫渲染器 (精緻化 SVG + 粒子與向量標註)
+    // ==========================================
+    function renderAnimation(pageId) {
+      const stage = document.getElementById('animation-stage');
+      const controls = document.getElementById('animation-controls');
+      controls.innerHTML = '';
+
+      if (pageId === 'p68') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <defs>
+              <linearGradient id="sky68" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="65%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#f0f9ff"/>
+              </linearGradient>
+              <linearGradient id="rock68" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+              <linearGradient id="grass68" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="400" fill="url(#sky68)"/>
+            <!-- 太陽與雲朵 -->
+            <circle cx="540" cy="68" r="34" fill="#fde047" class="animate-pulse-soft"/>
+            <g fill="#ffffff" opacity="0.85">
+              <ellipse cx="110" cy="70" rx="45" ry="18"/><ellipse cx="140" cy="60" rx="30" ry="18"/>
+              <ellipse cx="380" cy="95" rx="38" ry="14"/><ellipse cx="405" cy="86" rx="26" ry="14"/>
+            </g>
+            <!-- 原始平坦地層 -->
+            <g id="mtn-flat" class="transition-all duration-700" style="opacity:1;">
+              <path d="M0 285 Q160 278 320 282 T640 276 L640 400 L0 400 Z" fill="url(#grass68)"/>
+              <path d="M0 315 Q160 308 320 312 T640 306 L640 400 L0 400 Z" fill="#a8a29e"/>
+              <path d="M0 350 Q160 345 320 348 T640 342 L640 400 L0 400 Z" fill="#78716c"/>
+              <text x="320" y="240" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">原始平坦地層（尚未抬升與切割）</text>
+            </g>
+            <!-- 抬升與侵蝕後的變動大地 -->
+            <g id="mtn-changed" class="transition-all duration-700" style="opacity:0; transform:translateY(25px);">
+              <!-- 遠山 -->
+              <path d="M-20 300 L90 155 L210 265 L350 115 L490 250 L620 140 L660 290 L660 400 L-20 400 Z" fill="#475569"/>
+              <path d="M90 155 L130 190 L50 205 Z" fill="#f8fafc" opacity="0.5"/>
+              <path d="M350 115 L395 160 L300 175 Z" fill="#f8fafc" opacity="0.6"/>
+              <!-- 近山植被層 -->
+              <path d="M-20 330 L130 170 L270 305 L385 155 L525 290 L660 205 L660 400 L-20 400 Z" fill="url(#rock68)"/>
+              <path d="M-20 330 L130 170 L270 305 L385 155 L525 290 L660 205" fill="none" stroke="#22c55e" stroke-width="10" stroke-linejoin="round"/>
+              <!-- 蜿蜒河流 -->
+              <path d="M270 305 Q325 345 250 400 L345 400 Q375 345 305 305 Z" fill="#0ea5e9"/>
+              <path d="M285 310 Q340 348 298 395" fill="none" stroke="#e0f2fe" stroke-width="4" class="animate-flow"/>
+              <!-- 抬升箭頭標註 -->
+              <g fill="#f59e0b" font-weight="bold" font-size="14">
+                <text x="130" y="150" text-anchor="middle">地殼抬升 ↑</text>
+                <text x="385" y="135" text-anchor="middle">地殼抬升 ↑</text>
+              </g>
+              <text x="320" y="55" text-anchor="middle" fill="#0369a1" font-size="20" font-weight="bold">地殼抬升 ＋ 流水侵蝕 ＝ 變動的大地！</text>
+            </g>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('mtn-flat').style.opacity=1; document.getElementById('mtn-changed').style.opacity=0; VoiceSys.speak('這是尚未受到劇烈變動前的原始平坦地層。');" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition active:scale-95">⏪ 回到原始地表</button>
+          <button onclick="document.getElementById('mtn-flat').style.opacity=0; document.getElementById('mtn-changed').style.opacity=1; document.getElementById('mtn-changed').style.transform='translateY(0)'; VoiceSys.speak('經過數萬年的地殼抬升與流水侵蝕，平坦的地表被雕刻出壯麗的高山與峽谷。');" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-md transition active:scale-95">⏩ 快轉數萬年</button>
+        `;
+      }
+      else if (pageId === 'p69') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <defs>
+              <linearGradient id="marbleL" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#64748b"/><stop offset="70%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+              <linearGradient id="marbleR" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/><stop offset="40%" stop-color="#64748b"/><stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="river69" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="400" fill="#e0f2fe"/>
+            <!-- 河床背景 -->
+            <rect x="250" y="95" width="140" height="305" fill="#1e293b"/>
+            <!-- 左大理石峽谷 -->
+            <path id="canyon-left" d="M0 100 L285 100 L295 400 L0 400 Z" fill="url(#marbleL)" class="transition-all duration-700"/>
+            <!-- 右大理石峽谷 -->
+            <path id="canyon-right" d="M355 100 L640 100 L640 400 L345 400 Z" fill="url(#marbleR)" class="transition-all duration-700"/>
+            <!-- 大理石紋理 -->
+            <path d="M20 160 Q140 140 240 175 M40 230 Q150 260 260 220 M400 150 Q500 180 610 140 M390 270 Q510 245 620 285" stroke="#ffffff" stroke-width="3" opacity="0.35" fill="none"/>
+            <!-- 水流 -->
+            <rect id="canyon-river" x="285" y="100" width="70" height="300" fill="url(#river69)" class="transition-all duration-700"/>
+            <path id="canyon-flow" d="M320 100 L320 400" stroke="#e0f2fe" stroke-width="6" class="animate-flow"/>
+            <!-- 頂部植被 -->
+            <path d="M0 100 L285 100 M355 100 L640 100" stroke="#16a34a" stroke-width="10"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">太魯閣峽谷：大理石 ＋ 流水下切</text>
+            <text id="canyon-depth-txt" x="320" y="75" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="bold">目前切割深度：0 公尺（初始狀態）</text>
+            <text x="125" y="255" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="bold">堅硬大理岩層</text>
+            <text x="515" y="255" text-anchor="middle" fill="#f8fafc" font-size="17" font-weight="bold">地殼抬升 ↑</text>
+          </svg>
+        `;
+        let depth = 0;
+        controls.innerHTML = `
+          <button id="btn-erode-cut" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-md transition active:scale-95">🌊 執行流水下切侵蝕</button>
+          <button id="btn-erode-reset" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition active:scale-95">↺ 復原</button>
+        `;
+        document.getElementById('btn-erode-cut').onclick = () => {
+          depth = Math.min(depth + 45, 135);
+          document.getElementById('canyon-river').setAttribute('y', 100 + depth);
+          document.getElementById('canyon-river').setAttribute('height', 300 - depth);
+          document.getElementById('canyon-flow').setAttribute('d', `M320 ${100 + depth} L320 400`);
+          document.getElementById('canyon-left').setAttribute('d', `M0 100 L${285 - depth*0.18} 100 L295 ${115+depth} L295 400 L0 400 Z`);
+          document.getElementById('canyon-right').setAttribute('d', `M${355 + depth*0.18} 100 L640 100 L640 400 L345 400 L345 ${115+depth} Z`);
+          document.getElementById('canyon-depth-txt').textContent = `目前切割深度：約 ${depth * 5} 公尺（垂直陡壁形成中！）`;
+          AudioSys.click();
+          VoiceSys.speak('流水持續向下侵蝕堅硬的大理石，同時地殼抬升，峽谷變得更深更陡峭了！');
+        };
+        document.getElementById('btn-erode-reset').onclick = () => {
+          depth = 0;
+          document.getElementById('canyon-river').setAttribute('y', 100);
+          document.getElementById('canyon-river').setAttribute('height', 300);
+          document.getElementById('canyon-flow').setAttribute('d', 'M320 100 L320 400');
+          document.getElementById('canyon-left').setAttribute('d', 'M0 100 L285 100 L295 400 L0 400 Z');
+          document.getElementById('canyon-right').setAttribute('d', 'M355 100 L640 100 L640 400 L345 400 Z');
+          document.getElementById('canyon-depth-txt').textContent = '目前切割深度：0 公尺（初始狀態）';
+        };
+      }
+      else if (pageId === 'p70') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f1f5f9"/>
+            <!-- 壺穴場景 -->
+            <g id="scene-pothole">
+              <path d="M0 230 L640 230 L640 400 L0 400 Z" fill="#94a3b8"/>
+              <!-- 壺穴內凹 -->
+              <path d="M210 230 Q210 360 320 360 Q430 360 430 230 Z" fill="#1e293b"/>
+              <path d="M225 230 Q225 345 320 345 Q415 345 415 230 Z" fill="#0f172a"/>
+              <!-- 河水 -->
+              <rect x="0" y="165" width="640" height="65" fill="#0ea5e9" opacity="0.78"/>
+              <path d="M0 195 L640 195" stroke="#e0f2fe" stroke-width="5" class="animate-flow"/>
+              <!-- 漩渦與研磨砂石 -->
+              <g transform="translate(320, 290)" class="animate-spin-slow">
+                <circle cx="0" cy="0" r="46" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="18 10"/>
+                <circle cx="0" cy="0" r="26" fill="none" stroke="#bae6fd" stroke-width="3" stroke-dasharray="10 8"/>
+                <circle cx="32" cy="12" r="10" fill="#cbd5e1"/>
+                <circle cx="-28" cy="-18" r="8" fill="#e2e8f0"/>
+                <circle cx="-12" cy="30" r="9" fill="#f59e0b"/>
+              </g>
+              <text x="320" y="65" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">壺穴：漩渦夾帶砂石長期鑽蝕岩石</text>
+              <text x="320" y="100" text-anchor="middle" fill="#475569" font-size="15">（代表地點：淡水河上游支流基隆河）</text>
+              <text x="320" y="388" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="bold">↻ 旋轉的砂石就像天然鑽頭一樣把岩洞越磨越深</text>
+            </g>
+            <!-- 豪雨土石流場景 -->
+            <g id="scene-landslide" class="hidden">
+              <defs>
+                <linearGradient id="mud70" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#92400e"/><stop offset="100%" stop-color="#451a03"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 95 L430 355 L640 355 L640 400 L0 400 Z" fill="url(#mud70)"/>
+              <path d="M0 95 L430 355" stroke="#78350f" stroke-width="24" class="animate-flow" opacity="0.8"/>
+              <!-- 被掏空地基的傾斜房屋 -->
+              <g transform="translate(465, 285) rotate(12)">
+                <rect x="0" y="0" width="84" height="62" fill="#ef4444" rx="5"/>
+                <polygon points="-10,0 42,-28 94,0" fill="#991b1b"/>
+                <rect x="18" y="18" width="18" height="18" fill="#fef08a"/>
+                <rect x="48" y="18" width="18" height="18" fill="#fef08a"/>
+                <text x="42" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">地基掏空</text>
+              </g>
+              <!-- 豪雨 -->
+              <g stroke="#0284c7" stroke-width="3.5" stroke-linecap="round">
+                <line x1="90" y1="0" x2="70" y2="55" class="animate-rain"/>
+                <line x1="180" y1="0" x2="160" y2="55" class="animate-rain" style="animation-delay:.2s"/>
+                <line x1="270" y1="0" x2="250" y2="55" class="animate-rain" style="animation-delay:.4s"/>
+                <line x1="360" y1="0" x2="340" y2="55" class="animate-rain" style="animation-delay:.6s"/>
+                <line x1="480" y1="0" x2="460" y2="55" class="animate-rain" style="animation-delay:.3s"/>
+              </g>
+              <text x="320" y="58" text-anchor="middle" fill="#b91c1c" font-size="22" font-weight="bold">颱風豪雨：土石流覆蓋山路與掏空地基</text>
+            </g>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('scene-pothole').classList.remove('hidden'); document.getElementById('scene-landslide').classList.add('hidden'); VoiceSys.speak('壺穴是流水夾帶砂石，在岩石凹處產生漩渦長期研磨出來的圓形洞穴。');" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shadow-sm transition active:scale-95">🌀 壺穴漩渦侵蝕</button>
+          <button onclick="document.getElementById('scene-landslide').classList.remove('hidden'); document.getElementById('scene-pothole').classList.add('hidden'); VoiceSys.speak('颱風豪雨讓溪水暴漲，土石流覆蓋山路，甚至掏空河邊建築物的地基導致倒塌。');" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm transition active:scale-95">⛈️ 豪雨土石流災害</button>
+        `;
+      }
+      else if (pageId === 'p71') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fef3c7"/>
+            <g id="p71-view">
+              <polygon points="210,305 275,135 430,175 395,305" fill="#64748b"/>
+              <polygon points="275,135 430,175 395,305" fill="#475569"/>
+              <line x1="275" y1="135" x2="395" y2="305" stroke="#cbd5e1" stroke-width="2" opacity="0.6"/>
+              <!-- 季風與砂粒粒子 -->
+              <g stroke="#0ea5e9" stroke-width="4" stroke-linecap="round">
+                <line x1="50" y1="165" x2="185" y2="165" class="animate-wind"/>
+                <line x1="30" y1="215" x2="195" y2="215" class="animate-wind" style="animation-delay:.35s"/>
+                <line x1="60" y1="265" x2="180" y2="265" class="animate-wind" style="animation-delay:.7s"/>
+              </g>
+              <g fill="#d97706">
+                <circle cx="150" cy="165" r="3.5" class="animate-wind"/>
+                <circle cx="170" cy="215" r="4" class="animate-wind" style="animation-delay:.35s"/>
+                <circle cx="140" cy="265" r="3.5" class="animate-wind" style="animation-delay:.7s"/>
+              </g>
+              <text x="320" y="65" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">風稜石：東北季風夾帶砂粒磨蝕</text>
+              <text x="320" y="355" text-anchor="middle" fill="#475569" font-size="16">新北市富貴角與麟山鼻｜安山岩受不同風向磨出光滑稜面</text>
+            </g>
+          </svg>
+        `;
+        const views = {
+          wind: `<polygon points="210,305 275,135 430,175 395,305" fill="#64748b"/><polygon points="275,135 430,175 395,305" fill="#475569"/><line x1="275" y1="135" x2="395" y2="305" stroke="#cbd5e1" stroke-width="2" opacity="0.6"/><g stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"><line x1="50" y1="165" x2="185" y2="165" class="animate-wind"/><line x1="30" y1="215" x2="195" y2="215" class="animate-wind" style="animation-delay:.35s"/><line x1="60" y1="265" x2="180" y2="265" class="animate-wind" style="animation-delay:.7s"/></g><g fill="#d97706"><circle cx="150" cy="165" r="3.5" class="animate-wind"/><circle cx="170" cy="215" r="4" class="animate-wind" style="animation-delay:.35s"/></g><text x="320" y="65" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">風稜石：東北季風夾帶砂粒磨蝕</text><text x="320" y="355" text-anchor="middle" fill="#475569" font-size="16">新北市富貴角與麟山鼻｜安山岩受不同風向磨出光滑稜面</text>`,
+          island: `<rect x="0" y="210" width="640" height="190" fill="#0284c7"/><ellipse cx="320" cy="228" rx="185" ry="30" fill="#fcd34d" stroke="#d97706" stroke-width="2"/><path d="M50 260 Q150 245 250 260 T450 260 T640 260" fill="none" stroke="#e0f2fe" stroke-width="4" class="animate-flow"/><path d="M90 295 Q190 280 290 295 T490 295 T640 295" fill="none" stroke="#bae6fd" stroke-width="3" class="animate-flow"/><text x="320" y="65" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">外傘頂洲：「流動國土」沙洲流失</text><text x="320" y="102" text-anchor="middle" fill="#b45309" font-size="15" font-weight="bold">沙源減少 ＋ 海浪海流沖刷 → 面積縮小恐沒入海中</text><text x="320" y="355" text-anchor="middle" fill="#ffffff" font-size="16">雲林縣沿海｜保護河川沙源與海岸環境非常重要</text>`,
+          root: `<rect x="130" y="230" width="170" height="115" rx="8" fill="#a8a29e"/><rect x="340" y="230" width="170" height="115" rx="8" fill="#78716c"/><path d="M320 110 L320 300 M320 190 L260 285 M320 190 L380 285 M320 225 L290 315 M320 225 L355 315" stroke="#713f12" stroke-width="12" stroke-linecap="round"/><circle cx="320" cy="110" r="46" fill="#22c55e"/><circle cx="290" cy="100" r="30" fill="#16a34a"/><circle cx="352" cy="102" r="28" fill="#15803d"/><text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">生物活動：樹根生長撐裂岩石</text><text x="320" y="375" text-anchor="middle" fill="#475569" font-size="16">裂縫隨著根系長大而擴大，最後岩石崩壞難以復原</text>`
+        };
+        controls.innerHTML = `
+          <button onclick="document.getElementById('p71-view').innerHTML='${views.wind.replace(/'/g,"\\'")}'; VoiceSys.speak('風稜石是東北季風夾帶砂粒，長期摩擦安山岩所雕刻出來的。');" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-sm active:scale-95">💨 風稜石</button>
+          <button onclick="document.getElementById('p71-view').innerHTML='${views.island.replace(/'/g,"\\'")}'; VoiceSys.speak('外傘頂洲因為沙源減少加上不斷受到海浪與海流沖刷，被稱為流動國土。');" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold shadow-sm active:scale-95">🏝️ 外傘頂洲</button>
+          <button onclick="document.getElementById('p71-view').innerHTML='${views.root.replace(/'/g,"\\'")}'; VoiceSys.speak('植物的根系在岩石裂縫中長大，會產生推擠力量把岩石撐裂。');" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-95">🌳 樹根撐裂</button>
+        `;
+      }
+      else if (pageId === 'p72') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#e0f2fe"/>
+            <!-- 河床斜坡 -->
+            <path d="M0 155 L200 220 L420 265 L640 285 L640 400 L0 400 Z" fill="#a8a29e"/>
+            <path id="water72" d="M0 135 L200 200 L420 245 L640 265" fill="none" stroke="#0284c7" stroke-width="28"/>
+            <path id="flow72" d="M0 135 L200 200 L420 245 L640 265" fill="none" stroke="#e0f2fe" stroke-width="5" class="animate-flow"/>
+            <!-- 三作用標註 -->
+            <text x="105" y="95" text-anchor="middle" fill="#b91c1c" font-size="18" font-weight="bold">① 侵蝕作用</text>
+            <text x="320" y="148" text-anchor="middle" fill="#0369a1" font-size="18" font-weight="bold">② 搬運作用</text>
+            <text x="530" y="198" text-anchor="middle" fill="#b45309" font-size="18" font-weight="bold">③ 堆積作用</text>
+            <!-- 大中小三種粒徑石塊 -->
+            <circle id="rock72-lg" cx="120" cy="175" r="16" fill="#334155" class="transition-all duration-1000"/>
+            <circle id="rock72-md" cx="155" cy="186" r="10" fill="#64748b" class="transition-all duration-1000"/>
+            <circle id="rock72-sm" cx="185" cy="196" r="6" fill="#d97706" class="transition-all duration-1000"/>
+            <text id="status72" x="320" y="345" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">點擊按鈕調整流速，觀察不同大小石頭的搬運距離！</text>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('rock72-lg').setAttribute('cx',130); document.getElementById('rock72-lg').setAttribute('cy',178); document.getElementById('rock72-md').setAttribute('cx',250); document.getElementById('rock72-md').setAttribute('cy',216); document.getElementById('rock72-sm').setAttribute('cx',430); document.getElementById('rock72-sm').setAttribute('cy',252); document.getElementById('status72').textContent='流速慢：大石頭搬不動留在上游，細沙帶得較遠'; document.getElementById('flow72').style.animationDuration='2.5s'; VoiceSys.speak('流速變慢時，搬運力減弱，大石頭留在上游，細沙則被帶到比較遠的地方堆積。');" class="px-4 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">🐢 流速慢（堆積為主）</button>
+          <button onclick="document.getElementById('rock72-lg').setAttribute('cx',310); document.getElementById('rock72-lg').setAttribute('cy',228); document.getElementById('rock72-md').setAttribute('cx',460); document.getElementById('rock72-md').setAttribute('cy',256); document.getElementById('rock72-sm').setAttribute('cx',585); document.getElementById('rock72-sm').setAttribute('cy',270); document.getElementById('status72').textContent='流速快：強大搬運力將大小石塊都大幅往下游沖刷！'; document.getElementById('flow72').style.animationDuration='0.4s'; VoiceSys.speak('流速變快、流量變大時，搬運力變強，連大石頭都會被沖往下游喔！');" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">🚀 流速快（侵蝕搬運強）</button>
+        `;
+      }
+      else if (pageId === 'p73') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fef9c3"/>
+            <polygon points="35,365 320,85 605,365" fill="#9ca3af"/>
+            <polygon points="320,85 605,365 320,365" fill="#6b7280" opacity="0.4"/>
+            <!-- 溝紋線條 -->
+            <g id="grooves73" stroke="#374151" stroke-width="0" stroke-linecap="round" class="transition-all duration-700">
+              <line x1="320" y1="85" x2="180" y2="365"/>
+              <line x1="320" y1="85" x2="245" y2="365"/>
+              <line x1="320" y1="85" x2="315" y2="365"/>
+              <line x1="320" y1="85" x2="385" y2="365"/>
+              <line x1="320" y1="85" x2="455" y2="365"/>
+            </g>
+            <!-- 雨滴 -->
+            <g id="rain73" class="hidden" stroke="#0284c7" stroke-width="3">
+              <line x1="160" y1="0" x2="145" y2="50" class="animate-rain"/>
+              <line x1="280" y1="0" x2="265" y2="50" class="animate-rain" style="animation-delay:.25s"/>
+              <line x1="400" y1="0" x2="385" y2="50" class="animate-rain" style="animation-delay:.5s"/>
+            </g>
+            <text x="320" y="52" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">高雄田寮月世界：泥岩山坡的「溝紋」</text>
+            <text id="txt73" x="320" y="388" text-anchor="middle" fill="#475569" font-size="14" font-weight="bold">目前降雨沖刷次數：0 次</text>
+          </svg>
+        `;
+        let gw = 0, cnt = 0;
+        controls.innerHTML = `
+          <button id="btn-rain73" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">🌧️ 降下大雨（沖刷出溝紋）</button>
+          <button id="btn-reset73" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold active:scale-95">↺ 復原</button>
+        `;
+        document.getElementById('btn-rain73').onclick = () => {
+          cnt++;
+          gw = Math.min(gw + 5, 20);
+          document.getElementById('rain73').classList.remove('hidden');
+          document.getElementById('grooves73').setAttribute('stroke-width', gw);
+          document.getElementById('txt73').textContent = `目前降雨沖刷次數：${cnt} 次（溝紋越來越深！）`;
+          AudioSys.click();
+        };
+        document.getElementById('btn-reset73').onclick = () => {
+          gw = 0; cnt = 0;
+          document.getElementById('rain73').classList.add('hidden');
+          document.getElementById('grooves73').setAttribute('stroke-width', 0);
+          document.getElementById('txt73').textContent = '目前降雨沖刷次數：0 次';
+        };
+      }
+      else if (pageId === 'p74' || pageId === 'p75') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#ecfdf5"/>
+            <!-- 綠色實驗盤 -->
+            <path d="M40 310 L600 310 L575 365 L65 365 Z" fill="#6ee7b7" stroke="#059669" stroke-width="3"/>
+            <!-- 小土堆（左緩右陡） -->
+            <path id="mound-shape" d="M85 315 L360 115 L505 315 Z" fill="#92400e" class="transition-all duration-700"/>
+            <!-- 角度與標籤 -->
+            <text x="165" y="195" text-anchor="middle" fill="#be185d" font-size="16" font-weight="bold">← 較緩坡（約 30°）</text>
+            <text x="485" y="195" text-anchor="middle" fill="#15803d" font-size="16" font-weight="bold">較陡坡（約 55°）→</text>
+            <!-- 水流澆下動畫 -->
+            <g id="watering-streams" class="hidden">
+              <path d="M360 115 L145 315" stroke="#0ea5e9" stroke-width="5" class="animate-flow"/>
+              <path d="M360 115 L498 315" stroke="#0ea5e9" stroke-width="10" class="animate-flow"/>
+              <circle cx="360" cy="60" r="10" fill="#0284c7" class="animate-rain"/>
+            </g>
+            <!-- 沖刷後的堆積泥沙 -->
+            <ellipse id="dep-left" cx="105" cy="318" rx="0" ry="6" fill="#d97706" class="transition-all duration-700"/>
+            <ellipse id="dep-right" cx="535" cy="318" rx="0" ry="12" fill="#d97706" class="transition-all duration-700"/>
+            <!-- 留在高處的大石頭 -->
+            <g fill="#475569">
+              <circle cx="352" cy="145" r="7"/><circle cx="368" cy="155" r="6"/>
+            </g>
+            <text id="exp-status" x="320" y="42" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="bold">點擊下方「開始澆水實驗」比較緩坡與陡坡差異！</text>
+            <text x="320" y="346" text-anchor="middle" fill="#065f46" font-size="13" font-weight="bold">實驗觀察：大石頭留在高處，細小泥沙會被沖到最遠的盤底堆積</text>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button id="btn-pour" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-md transition active:scale-95">🚿 開始澆水實驗</button>
+          <button id="btn-exp-reset" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition active:scale-95">↺ 重置土堆</button>
+        `;
+        document.getElementById('btn-pour').onclick = () => {
+          document.getElementById('watering-streams').classList.remove('hidden');
+          document.getElementById('mound-shape').setAttribute('d', 'M85 315 L350 155 L500 315 Z');
+          document.getElementById('dep-left').setAttribute('rx', '35');
+          document.getElementById('dep-right').setAttribute('rx', '72');
+          document.getElementById('exp-status').textContent = '結果：右側「陡坡」侵蝕較快、細泥沙堆積更多且更遠！';
+          AudioSys.correct();
+          VoiceSys.speak('實驗結果出來了！右側的陡坡水流比較快，所以泥沙被侵蝕和堆積得比左側緩坡更多、更遠，而大石頭則留在高處喔！');
+        };
+        document.getElementById('btn-exp-reset').onclick = () => {
+          document.getElementById('watering-streams').classList.add('hidden');
+          document.getElementById('mound-shape').setAttribute('d', 'M85 315 L360 115 L505 315 Z');
+          document.getElementById('dep-left').setAttribute('rx', '0');
+          document.getElementById('dep-right').setAttribute('rx', '0');
+          document.getElementById('exp-status').textContent = '點擊下方「開始澆水實驗」比較緩坡與陡坡差異！';
+        };
+      }
+      else if (pageId === 'p76') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#e0f2fe"/>
+            <!-- 上游 V字谷情境 -->
+            <g id="p76-upstream">
+              <path d="M0 70 L280 295 L360 295 L640 70 L640 400 L0 400 Z" fill="#64748b"/>
+              <path d="M0 70 L280 295 L360 295 L640 70" fill="none" stroke="#16a34a" stroke-width="10"/>
+              <path d="M275 295 L365 295 L415 400 L225 400 Z" fill="#0ea5e9"/>
+              <path d="M320 295 L320 400" stroke="#e0f2fe" stroke-width="6" class="animate-flow"/>
+              <!-- 大石頭 -->
+              <circle cx="265" cy="330" r="18" fill="#334155"/><circle cx="372" cy="350" r="22" fill="#475569"/>
+              <text x="320" y="55" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">河流上游：地勢陡峭、V字谷與大石頭</text>
+              <text x="320" y="95" text-anchor="middle" fill="#0369a1" font-size="15" font-weight="bold">水流湍急 → 以「侵蝕作用」為主，伴隨搬運</text>
+            </g>
+            <!-- 曲流凸凹岸情境 -->
+            <g id="p76-meander" class="hidden">
+              <rect width="640" height="400" fill="#bbf7d0"/>
+              <path d="M0 100 Q260 110 260 200 T420 320 T640 330 L640 380 Q420 390 220 270 T0 170 Z" fill="#0ea5e9"/>
+              <path d="M0 135 Q250 145 250 225 T640 355" fill="none" stroke="#e0f2fe" stroke-width="4" class="animate-flow"/>
+              <!-- 凹岸侵蝕 -->
+              <text x="395" y="160" text-anchor="middle" fill="#b91c1c" font-size="18" font-weight="bold">凹岸（外側）：水流快</text>
+              <text x="395" y="185" text-anchor="middle" fill="#b91c1c" font-size="15" font-weight="bold">→ 侵蝕作用強、河岸後退</text>
+              <!-- 凸岸堆積 -->
+              <ellipse cx="205" cy="240" rx="48" ry="18" fill="#fcd34d" opacity="0.9"/>
+              <text x="150" y="300" text-anchor="middle" fill="#b45309" font-size="18" font-weight="bold">凸岸（內側）：水流慢</text>
+              <text x="150" y="325" text-anchor="middle" fill="#b45309" font-size="15" font-weight="bold">→ 堆積作用強、砂石堆積</text>
+              <text x="320" y="48" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">曲流地形：凸岸堆積、凹岸侵蝕</text>
+            </g>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('p76-upstream').classList.remove('hidden'); document.getElementById('p76-meander').classList.add('hidden'); VoiceSys.speak('河流上游地勢陡峭、河道狹窄，水流湍急，以侵蝕作用為主，常見V字谷、瀑布與大石頭。');" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">⛰️ 上游 V 字谷</button>
+          <button onclick="document.getElementById('p76-meander').classList.remove('hidden'); document.getElementById('p76-upstream').classList.add('hidden'); VoiceSys.speak('在河流轉彎的曲流，凹岸水流較快、侵蝕作用強；凸岸水流較慢、堆積作用強，會堆積出砂石。');" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">〰️ 曲流（凸岸 / 凹岸）</button>
+        `;
+      }
+      else if (pageId === 'p81') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#bae6fd"/>
+            <g id="p81-erosion">
+              <rect x="0" y="250" width="640" height="150" fill="#0284c7"/>
+              <path d="M0 160 L200 160 L230 265 L0 265 Z" fill="#64748b"/>
+              <path d="M290 160 L480 160 L510 265 L260 265 Z" fill="#475569"/>
+              <!-- 海蝕拱門 -->
+              <path d="M200 160 Q245 120 290 160 L290 190 Q245 160 200 190 Z" fill="#475569"/>
+              <path d="M0 285 Q160 265 320 285 T640 285" fill="none" stroke="#e0f2fe" stroke-width="4" class="animate-flow"/>
+              <text x="320" y="60" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">海蝕地形：海浪切蝕外側岩體</text>
+              <text x="320" y="95" text-anchor="middle" fill="#0369a1" font-size="15" font-weight="bold">例如：海蝕平臺、海蝕溝、海蝕拱門</text>
+            </g>
+            <g id="p81-deposition" class="hidden">
+              <rect x="0" y="220" width="640" height="180" fill="#0ea5e9"/>
+              <path d="M0 260 Q220 220 420 280 T640 260 L640 400 L0 400 Z" fill="#fcd34d"/>
+              <path d="M0 250 Q220 210 420 270 T640 250" fill="none" stroke="#ffffff" stroke-width="5" class="animate-flow"/>
+              <ellipse cx="480" cy="230" rx="95" ry="22" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+              <text x="480" y="235" text-anchor="middle" fill="#92400e" font-size="14" font-weight="bold">沙洲 / 沙嘴</text>
+              <text x="320" y="60" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">海積地形：泥沙碎屑搬運堆積</text>
+              <text x="320" y="95" text-anchor="middle" fill="#b45309" font-size="15" font-weight="bold">例如：七星潭礫石灘、墾丁沙灘、吉貝島沙嘴</text>
+            </g>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('p81-erosion').classList.remove('hidden'); document.getElementById('p81-deposition').classList.add('hidden'); VoiceSys.speak('海蝕地形是岩石受到海浪長期侵蝕與切割所形成的，例如海蝕平臺與海蝕拱門。');" class="px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold active:scale-95">🪨 海蝕地形</button>
+          <button onclick="document.getElementById('p81-deposition').classList.remove('hidden'); document.getElementById('p81-erosion').classList.add('hidden'); VoiceSys.speak('海積地形則是海水與海流搬運泥沙與礫石堆積而成，像是沙灘、礫石灘與沙洲。');" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold active:scale-95">🏖️ 海積地形</button>
+        `;
+      }
+      else if (pageId === 'p82') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fff1f2"/>
+            <text x="320" y="42" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="bold">臺灣歷年天然災害種類比例（1958–2022）</text>
+            <!-- 圓餅圖 (中心 220, 220, r=120) -->
+            <g transform="translate(220,220)">
+              <circle r="110" fill="#f43f5e"/> <!-- 颱風 65% -->
+              <path d="M0 0 L-89 -65 A110 110 0 0 0 -106 30 Z" fill="#0ea5e9"/> <!-- 水患 23.5% -->
+              <path d="M0 0 L-106 30 A110 110 0 0 0 -55 95 Z" fill="#64748b"/> <!-- 地震 8.7% -->
+              <path d="M0 0 L-55 95 A110 110 0 0 0 -30 106 Z" fill="#facc15"/> <!-- 其他 2.8% -->
+              <circle r="40" fill="#fff1f2"/>
+              <text text-anchor="middle" y="6" fill="#0f172a" font-size="15" font-weight="bold">災害統計</text>
+            </g>
+            <!-- 右側說明卡 -->
+            <rect x="370" y="105" width="235" height="225" rx="16" fill="#ffffff" stroke="#fecdd3" stroke-width="2"/>
+            <text id="p82-title" x="488" y="150" text-anchor="middle" fill="#e11d48" font-size="20" font-weight="bold">颱風災害：65.0%</text>
+            <text id="p82-desc" x="488" y="195" text-anchor="middle" fill="#334155" font-size="14">臺灣位於颱風侵襲的主要路徑</text>
+            <text id="p82-desc2" x="488" y="220" text-anchor="middle" fill="#334155" font-size="14">強風豪雨常帶來嚴重災情。</text>
+            <text x="488" y="285" text-anchor="middle" fill="#64748b" font-size="12">資料來源：內政部消防署</text>
+          </svg>
+        `;
+        const info = {
+          typhoon: ['颱風災害：65.0%', '臺灣位於颱風侵襲的主要路徑', '強風豪雨常帶來嚴重災情。', '#e11d48'],
+          flood: ['水患／水災：23.5%', '豪雨使河水無法宣洩', '水位暴漲氾濫形成洪水。', '#0284c7'],
+          quake: ['地震災害：8.7%', '位於環太平洋地震帶', '規模與震源深度決定災情。', '#475569'],
+          other: ['其他災害：2.8%', '包含山崩、乾旱與海岸侵蝕等', '風水過多或缺少都會成災。', '#ca8a04']
+        };
+        window.setP82 = (key) => {
+          const [t, d1, d2, col] = info[key];
+          document.getElementById('p82-title').textContent = t;
+          document.getElementById('p82-title').setAttribute('fill', col);
+          document.getElementById('p82-desc').textContent = d1;
+          document.getElementById('p82-desc2').textContent = d2;
+          VoiceSys.speak(`${t}。${d1}，${d2}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP82('typhoon')" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold active:scale-95">🌀 颱風 65%</button>
+          <button onclick="setP82('flood')" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold active:scale-95">🌊 水患 23.5%</button>
+          <button onclick="setP82('quake')" class="px-3.5 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">📳 地震 8.7%</button>
+          <button onclick="setP82('other')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold active:scale-95">⚠️ 其他 2.8%</button>
+        `;
+      }
+      else if (pageId === 'p83') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f0fdf4"/>
+            <text x="320" y="50" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">疏散避難地圖：選擇正確的避難處所</text>
+            <g transform="translate(80, 95)">
+              <rect width="480" height="225" rx="20" fill="#ffffff" stroke="#86efac" stroke-width="3"/>
+              <text id="p83-icon" x="240" y="95" text-anchor="middle" font-size="64">🏠</text>
+              <text id="p83-title" x="240" y="148" text-anchor="middle" fill="#166534" font-size="20" font-weight="bold">請點擊下方災害類型查看避難原則</text>
+              <text id="p83-desc" x="240" y="185" text-anchor="middle" fill="#475569" font-size="14">平時先查好避難地圖，警報響起時才能安全應變！</text>
+            </g>
+          </svg>
+        `;
+        const guide = {
+          quake: ['🏃', '地震災害 → 室外空曠處 / 室內避難', '先「趴下、掩護、穩住」，震後再依避難路線前往空曠處。'],
+          tsunami: ['⛰️', '海嘯災害 → 往高處避難', '迅速遠離海岸與低窪地區，前往地勢較高的安全場所。'],
+          flood: ['🏢', '水災災害 → 室內高處避難收容所', '避免涉水行走或經過地下道，盡快往地勢較高處移動。'],
+          mud: ['🚨', '土石流災害 → 提早撤離至安全收容所', '配合政府警報疏散，遠離山坡陡壁與潛勢溪流。']
+        };
+        window.setP83 = (k) => {
+          const [ic, ti, de] = guide[k];
+          document.getElementById('p83-icon').textContent = ic;
+          document.getElementById('p83-title').textContent = ti;
+          document.getElementById('p83-desc').textContent = de;
+          VoiceSys.speak(`${ti}。${de}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP83('quake')" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold active:scale-95">📳 地震避難</button>
+          <button onclick="setP83('tsunami')" class="px-3.5 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold active:scale-95">🌊 海嘯避難</button>
+          <button onclick="setP83('flood')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">🌧️ 水災避難</button>
+          <button onclick="setP83('mud')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">⛰️ 土石流避難</button>
+        `;
+      }
+      else if (pageId === 'p85') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fff7ed"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">三大岩石分類與成因</text>
+            <g transform="translate(70, 80)">
+              <rect width="500" height="260" rx="20" fill="#ffffff" stroke="#fdba74" stroke-width="3"/>
+              <text id="p85-icon" x="250" y="95" text-anchor="middle" font-size="72">🌋</text>
+              <text id="p85-title" x="250" y="155" text-anchor="middle" fill="#c2410c" font-size="24" font-weight="bold">火成岩</text>
+              <text id="p85-desc" x="250" y="195" text-anchor="middle" fill="#334155" font-size="16">岩漿侵入地殼或噴出地表後，冷卻凝固形成</text>
+              <text id="p85-ex" x="250" y="228" text-anchor="middle" fill="#64748b" font-size="14" font-weight="bold">代表岩石：安山岩、花崗岩、玄武岩</text>
+            </g>
+          </svg>
+        `;
+        const rocks = {
+          ig: ['🌋', '火成岩', '#c2410c', '岩漿侵入地殼或噴出地表後，冷卻凝固形成', '代表岩石：安山岩、花崗岩、玄武岩'],
+          sed: ['Layers', '沉積岩', '#0369a1', '碎屑與土壤經風化、侵蝕、搬運、沉積、壓密形成', '代表岩石：石灰岩、頁岩、砂岩'],
+          met: ['🔥', '變質岩', '#6d28d9', '地底岩石受「高溫、高壓」改變原結構與組織形成', '代表岩石：大理岩、板岩、片麻岩']
+        };
+        window.setP85 = (k) => {
+          const [ic, ti, col, de, ex] = rocks[k];
+          document.getElementById('p85-icon').textContent = ic === 'Layers' ? '📚' : ic;
+          document.getElementById('p85-title').textContent = ti;
+          document.getElementById('p85-title').setAttribute('fill', col);
+          document.getElementById('p85-desc').textContent = de;
+          document.getElementById('p85-ex').textContent = ex;
+          VoiceSys.speak(`${ti}。${de}。${ex}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP85('ig')" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold active:scale-95">🌋 火成岩</button>
+          <button onclick="setP85('sed')" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">📚 沉積岩</button>
+          <button onclick="setP85('met')" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold active:scale-95">🔥 變質岩</button>
+        `;
+      }
+      else if (pageId === 'p86') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f5f3ff"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">岩石是礦物的集合體</text>
+            <g id="p86-granite">
+              <circle cx="200" cy="215" r="95" fill="#d6d3d1" stroke="#78716c" stroke-width="4"/>
+              <circle cx="170" cy="185" r="22" fill="#f8fafc" stroke="#cbd5e1"/>
+              <circle cx="235" cy="195" r="18" fill="#1e293b"/>
+              <circle cx="195" cy="255" r="24" fill="#c2410c" opacity="0.85"/>
+              <text x="360" y="160" fill="#0f172a" font-size="20" font-weight="bold">花崗岩的組成礦物：</text>
+              <text x="360" y="200" fill="#475569" font-size="16">● 白色半透明 → 石英</text>
+              <text x="360" y="232" fill="#0f172a" font-size="16">● 黑色顆粒 → 黑雲母</text>
+              <text x="360" y="264" fill="#b45309" font-size="16">● 褐紅色部分 → 長石</text>
+            </g>
+            <g id="p86-limestone" class="hidden">
+              <circle cx="200" cy="215" r="95" fill="#e7e5e4" stroke="#a8a29e" stroke-width="4"/>
+              <circle cx="175" cy="195" r="20" fill="#ffffff" stroke="#d6d3d1"/>
+              <circle cx="225" cy="235" r="22" fill="#fafaf9" stroke="#d6d3d1"/>
+              <text x="360" y="185" fill="#0f172a" font-size="20" font-weight="bold">石灰岩的組成礦物：</text>
+              <text x="360" y="228" fill="#475569" font-size="16">● 乳白色顆粒狀 → 方解石</text>
+              <text x="360" y="260" fill="#64748b" font-size="14">（主要只由一種礦物組成）</text>
+            </g>
+          </svg>
+        `;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('p86-granite').classList.remove('hidden'); document.getElementById('p86-limestone').classList.add('hidden'); VoiceSys.speak('花崗岩是由白色的石英、黑色的黑雲母，以及褐紅色的長石等多種礦物組成的。');" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold active:scale-95">🪨 透視花崗岩</button>
+          <button onclick="document.getElementById('p86-limestone').classList.remove('hidden'); document.getElementById('p86-granite').classList.add('hidden'); VoiceSys.speak('石灰岩主要是由乳白色顆粒狀的方解石所組成的。');" class="px-4 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">⚪ 透視石灰岩</button>
+        `;
+      }
+      else if (pageId === 'p88') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f1f5f9"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">莫氏硬度刻劃模擬實驗</text>
+            <g transform="translate(80, 100)">
+              <rect x="0" y="40" width="180" height="120" rx="18" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+              <text x="90" y="88" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a" id="m1-name">滑石 (1)</text>
+              <text x="90" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#e11d48" id="m1-res">被刻劃出明顯刮痕！</text>
+              <text x="240" y="110" text-anchor="middle" font-size="28" font-weight="bold" fill="#475569">⚔️</text>
+              <rect x="300" y="40" width="180" height="120" rx="18" fill="#ffffff" stroke="#0ea5e9" stroke-width="3"/>
+              <text x="390" y="88" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a" id="m2-name">石英 (7)</text>
+              <text x="390" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#059669" id="m2-res">完好無傷（較硬）</text>
+            </g>
+            <text id="m-summary" x="320" y="335" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="bold">結論：硬度大的礦物，可以在硬度小的礦物表面刻劃出痕跡！</text>
+          </svg>
+        `;
+        window.setP88 = (n1, r1, c1, n2, r2, c2, sum) => {
+          document.getElementById('m1-name').textContent = n1;
+          document.getElementById('m1-res').textContent = r1;
+          document.getElementById('m1-res').setAttribute('fill', c1);
+          document.getElementById('m2-name').textContent = n2;
+          document.getElementById('m2-res').textContent = r2;
+          document.getElementById('m2-res').setAttribute('fill', c2);
+          document.getElementById('m-summary').textContent = sum;
+          VoiceSys.speak(sum);
+        };
+        controls.innerHTML = `
+          <button onclick="setP88('滑石 (1)','產生刮痕與粉末！','#e11d48','石英 (7)','完好無傷（較硬）','#059669','石英硬度 7 大於滑石硬度 1，因此滑石表面會留下刮痕。')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">滑石 vs 石英</button>
+          <button onclick="setP88('方解石 (3)','產生刮痕與粉末！','#e11d48','石英 (7)','完好無傷（較硬）','#059669','石英硬度 7 大於方解石硬度 3，方解石會被刮傷。')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">方解石 vs 石英</button>
+          <button onclick="setP88('滑石 (1)','產生刮痕與粉末！','#e11d48','方解石 (3)','完好無傷（較硬）','#059669','方解石硬度 3 大於滑石硬度 1，因此滑石會被刮傷。')" class="px-3.5 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">滑石 vs 方解石</button>
+        `;
+      }
+      else if (pageId === 'p90') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fefce8"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">岩石與礦物的生活應用</text>
+            <g transform="translate(80, 90)">
+              <rect width="480" height="235" rx="20" fill="#ffffff" stroke="#fde047" stroke-width="3"/>
+              <text id="p90-icon" x="240" y="95" text-anchor="middle" font-size="68">✏️</text>
+              <text id="p90-title" x="240" y="152" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">石墨 → 鉛筆筆心</text>
+              <text id="p90-desc" x="240" y="192" text-anchor="middle" fill="#475569" font-size="15">顏色比較黑、硬度小，非常適合寫字。</text>
+            </g>
+          </svg>
+        `;
+        const uses = {
+          g: ['✏️', '石墨 → 鉛筆筆心', '顏色比較黑、硬度小，適合書寫。'],
+          q: ['💎', '石英 → 水晶飾品 / 地磚', '結晶良好稱為水晶；硬度高耐磨。'],
+          sl: ['🏠', '板岩 → 原住民族石板屋', '容易成片堆疊且質地堅硬耐用。'],
+          li: ['🧱', '石灰岩 → 水泥原料', '主要含方解石，是製作水泥的主要材料。'],
+          su: ['🎆', '硫磺 → 火藥與煙火', '容易燃燒，是製作火藥的重要原料。']
+        };
+        window.setP90 = (k) => {
+          const [ic, ti, de] = uses[k];
+          document.getElementById('p90-icon').textContent = ic;
+          document.getElementById('p90-title').textContent = ti;
+          document.getElementById('p90-desc').textContent = de;
+          VoiceSys.speak(`${ti}。${de}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP90('g')" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold active:scale-95">石墨</button>
+          <button onclick="setP90('q')" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold active:scale-95">石英</button>
+          <button onclick="setP90('sl')" class="px-3 py-1.5 rounded-xl bg-stone-600 text-white text-xs font-bold active:scale-95">板岩</button>
+          <button onclick="setP90('li')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">石灰岩</button>
+          <button onclick="setP90('su')" class="px-3 py-1.5 rounded-xl bg-yellow-500 text-white text-xs font-bold active:scale-95">硫磺</button>
+        `;
+      }
+      else if (pageId === 'p92') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#ecfdf5"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">從堅硬岩石到肥沃土壤</text>
+            <g transform="translate(80, 95)">
+              <rect width="480" height="235" rx="20" fill="#ffffff" stroke="#86efac" stroke-width="3"/>
+              <text id="p92-icon" x="240" y="95" text-anchor="middle" font-size="68">🪨</text>
+              <text id="p92-title" x="240" y="152" text-anchor="middle" fill="#166534" font-size="21" font-weight="bold">階段 1：完整的戶外岩石</text>
+              <text id="p92-desc" x="240" y="190" text-anchor="middle" fill="#475569" font-size="14">受陽光、空氣、水、生物與冷熱變化開始風化。</text>
+            </g>
+          </svg>
+        `;
+        window.setP92 = (s) => {
+          const map = {
+            1: ['🪨', '階段 1：完整的戶外岩石', '受陽光、空氣、水、生物與冷熱變化開始風化。'],
+            2: ['🧩', '階段 2：風化碎裂成小顆粒', '岩石由堅硬變鬆散，出現洋蔥狀或鉛筆狀剝落。'],
+            3: ['🌱', '階段 3：混合形成土壤並孕育生命', '碎屑與枯葉、動物遺體腐化分解物混合成肥沃土壤！']
+          };
+          const [ic, ti, de] = map[s];
+          document.getElementById('p92-icon').textContent = ic;
+          document.getElementById('p92-title').textContent = ti;
+          document.getElementById('p92-desc').textContent = de;
+          VoiceSys.speak(`${ti}。${de}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP92(1)" class="px-3.5 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">① 原始岩石</button>
+          <button onclick="setP92(2)" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">② 風化碎裂</button>
+          <button onclick="setP92(3)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95">③ 形成土壤</button>
+        `;
+      }
+      else if (pageId === 'p94') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#ecfeff"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">化石的秘密 與 蜂巢風化</text>
+            <g transform="translate(80, 90)">
+              <rect width="480" height="235" rx="20" fill="#ffffff" stroke="#67e8f9" stroke-width="3"/>
+              <text id="p94-icon" x="240" y="95" text-anchor="middle" font-size="68">🦖</text>
+              <text id="p94-title" x="240" y="152" text-anchor="middle" fill="#0e7490" font-size="21" font-weight="bold">實體化石：骨骼與外殼</text>
+              <text id="p94-desc" x="240" y="192" text-anchor="middle" fill="#475569" font-size="14">古生物堅硬部位在沉積岩中經長時間石化而成。</text>
+            </g>
+          </svg>
+        `;
+        window.setP94 = (k) => {
+          const map = {
+            body: ['🦖', '實體化石：骨骼與外殼', '古生物堅硬部位在沉積岩中經長時間石化而成。'],
+            trace: ['🐾', '生痕化石：腳印與活動痕跡', '古生物在地層留下的腳印、印痕或活動遺跡。'],
+            honey: ['🧇', '蜂巢風化：鹽結晶脹大推擠', '海水蒸發後鹽晶脹大把砂粒往外推，形成蜂巢小洞！']
+          };
+          const [ic, ti, de] = map[k];
+          document.getElementById('p94-icon').textContent = ic;
+          document.getElementById('p94-title').textContent = ti;
+          document.getElementById('p94-desc').textContent = de;
+          VoiceSys.speak(`${ti}。${de}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP94('body')" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold active:scale-95">🦖 實體化石</button>
+          <button onclick="setP94('trace')" class="px-3.5 py-2 rounded-xl bg-cyan-600 text-white text-xs font-bold active:scale-95">🐾 生痕化石</button>
+          <button onclick="setP94('honey')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold active:scale-95">🧇 蜂巢風化</button>
+        `;
+      }
+    }
+
+    // ==========================================
+    // 6. Modal 燈箱與測驗互動邏輯
+    // ==========================================
+    function openModal(pageIdx) {
+      VoiceSys.stop();
+      currentPageIndex = pageIdx;
+      currentQIndex = 0;
+      const p = PAGES_DATA[pageIdx];
+
+      document.getElementById('modal-page-badge').textContent = p.page;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-subtitle').textContent = p.activityLabel;
+      document.getElementById('anim-hint').textContent = p.animHint;
+
+      // 渲染筆記
+      document.getElementById('notes-content').innerHTML = p.notes.map(n => `<p class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">●</span><span>${n}</span></p>`).join('');
+
+      // 上下頁按鈕狀態
+      document.getElementById('prev-page-btn').disabled = pageIdx === 0;
+      document.getElementById('prev-page-btn').classList.toggle('opacity-40', pageIdx === 0);
+      document.getElementById('next-page-btn').disabled = pageIdx === PAGES_DATA.length - 1;
+      document.getElementById('next-page-btn').classList.toggle('opacity-40', pageIdx === PAGES_DATA.length - 1);
+
+      renderAnimation(p.id);
+      renderQuiz();
+
+      document.getElementById('learning-modal').classList.remove('hidden');
+      document.getElementById('learning-modal').classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      VoiceSys.stop();
+      document.getElementById('learning-modal').classList.add('hidden');
+      document.getElementById('learning-modal').classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderQuiz() {
+      const p = PAGES_DATA[currentPageIndex];
+      const rec = userProgress[p.id] || {};
+      const stats = getPageStats(p.id);
+
+      document.getElementById('quiz-score-badge').textContent = `已完成 ${stats.answered} / 5 題（答對 ${stats.correct} 題）`;
+
+      // 題目進度圓點
+      const dotsEl = document.getElementById('quiz-dots');
+      dotsEl.innerHTML = p.questions.map((q, i) => {
+        const isCurrent = i === currentQIndex;
+        const r = rec[i];
+        let cls = 'bg-slate-200 text-slate-600';
+        if (r) cls = r.correct ? 'bg-emerald-500 text-white' : 'bg-rose-400 text-white';
+        if (isCurrent) cls += ' ring-2 ring-sky-400 ring-offset-2 scale-110';
+        return `<button onclick="currentQIndex=${i}; AudioSys.click(); renderQuiz();" class="w-8 h-8 rounded-full font-bold text-xs transition ${cls}">${i + 1}</button>`;
+      }).join('');
+
+      // 當前題目
+      const q = p.questions[currentQIndex];
+      const ansRec = rec[currentQIndex];
+      const lvlColor = q.level === '簡單' ? 'bg-green-100 text-green-700' : q.level === '中等' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+
+      let html = `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-black ${lvlColor}">難度：${q.level}</span>
+            <span class="text-xs text-slate-400 font-bold">第 ${currentQIndex + 1} 題 / 共 5 題</span>
+          </div>
+          <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${q.q}</p>
+        </div>
+        <div class="space-y-2.5 flex-1">
+      `;
+
+      q.options.forEach((opt, idx) => {
+        let btnCls = 'bg-white border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-slate-700';
+        let icon = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold shrink-0">${['A','B','C','D'][idx]}</span>`;
+
+        if (ansRec) {
+          if (idx === q.ans) {
+            btnCls = 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-1 ring-emerald-400';
+            icon = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>`;
+          } else if (idx === ansRec.selected && !ansRec.correct) {
+            btnCls = 'bg-rose-50 border-rose-400 text-rose-700';
+            icon = `<span class="w-6 h-6 rounded-full bg-rose-400 text-white flex items-center justify-center text-xs font-bold shrink-0">✕</span>`;
+          } else {
+            btnCls = 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
+          }
+        }
+
+        html += `
+          <button onclick="selectAnswer(${idx})" ${ansRec ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-left flex items-center gap-3 text-sm font-medium transition active:scale-[0.99] ${btnCls}">
+            ${icon}
+            <span>${opt}</span>
+          </button>
+        `;
+      });
+
+      html += `</div>`;
+
+      // 解析回饋框
+      if (ansRec) {
+        html += `
+          <div class="mt-4 p-3.5 rounded-2xl border ${ansRec.correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'} text-xs sm:text-sm leading-relaxed">
+            <div class="font-black mb-1">${ansRec.correct ? '🎉 答對了！真厲害！' : '💡 差一點點！看解析學起來：'}</div>
+            <p>${q.exp}</p>
+          </div>
+        `;
+      }
+
+      // 底部導航按鈕
+      html += `
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="if(currentQIndex>0){currentQIndex--; renderQuiz();}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold ${currentQIndex === 0 ? 'invisible' : ''}">◀ 上一題</button>
+          ${currentQIndex < 4
+            ? `<button onclick="currentQIndex++; AudioSys.click(); renderQuiz();" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">下一題 ▶</button>`
+            : `<button onclick="closeModal();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">完成本頁，返回儀表板 ✓</button>`
+          }
+        </div>
+      `;
+
+      document.getElementById('quiz-card').innerHTML = html;
+    }
+
+    window.selectAnswer = function(selectedIdx) {
+      const p = PAGES_DATA[currentPageIndex];
+      const q = p.questions[currentQIndex];
+      const isCorrect = selectedIdx === q.ans;
+
+      if (!userProgress[p.id]) userProgress[p.id] = {};
+      userProgress[p.id][currentQIndex] = { selected: selectedIdx, correct: isCorrect };
+
+      if (isCorrect) AudioSys.correct();
+      else AudioSys.wrong();
+
+      saveProgress();
+      renderQuiz();
+
+      // 若 5 題全數作答完畢
+      const stats = getPageStats(p.id);
+      if (stats.answered === 5) {
+        if (stats.correct === 5) {
+          AudioSys.fanfare();
+          showToast(`${p.page} 獲得 5 顆星滿分通關！`, '🏆');
+        } else {
+          showToast(`${p.page} 已完成測驗（答對 ${stats.correct}/5 題）`, '👏');
+        }
+      }
+    };
+
+    // ==========================================
+    // 7. 事件綁定與初始化
+    // ==========================================
+    document.getElementById('close-modal-btn').onclick = closeModal;
+    document.getElementById('prev-page-btn').onclick = () => {
+      if (currentPageIndex > 0) openModal(currentPageIndex - 1);
+    };
+    document.getElementById('next-page-btn').onclick = () => {
+      if (currentPageIndex < PAGES_DATA.length - 1) openModal(currentPageIndex + 1);
+    };
+
+    // 筆記手風琴開關
+    document.getElementById('notes-toggle-btn').onclick = () => {
+      const content = document.getElementById('notes-content');
+      const arrow = document.getElementById('notes-arrow');
+      content.classList.toggle('hidden');
+      arrow.style.transform = content.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+    };
+
+    // 重點口白朗讀按鈕
+    document.getElementById('speak-notes-btn').onclick = () => {
+      if (VoiceSys.speaking) {
+        VoiceSys.stop();
+      } else {
+        const p = PAGES_DATA[currentPageIndex];
+        const fullText = `${p.page}，${p.title}。本頁重點整理：` + p.notes.join('。');
+        VoiceSys.speak(fullText);
+      }
+    };
+
+    // 音效開關
+    document.getElementById('sound-toggle-btn').onclick = (e) => {
+      AudioSys.enabled = !AudioSys.enabled;
+      if (!AudioSys.enabled) VoiceSys.stop();
+      e.target.textContent = AudioSys.enabled ? '🔊' : '🔇';
+      showToast(AudioSys.enabled ? '已開啟音效與口白' : '已靜音', AudioSys.enabled ? '🔊' : '🔇');
+    };
+
+    // 重置確認 Modal
+    document.getElementById('reset-progress-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal').classList.add('flex');
+    };
+    document.getElementById('cancel-reset-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+    };
+    document.getElementById('confirm-reset-btn').onclick = () => {
+      userProgress = {};
+      saveProgress();
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+      showToast('已重置所有學習進度', '🔄');
+    };
+
+    // 篩選標籤切換
+    document.querySelectorAll('.filter-tab[data-filter]').forEach(btn => {
+      if (btn.disabled) return;
+      btn.onclick = () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-tab[data-filter]').forEach(b => {
+          if (b.disabled) return;
+          b.className = 'filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+        btn.className = 'filter-tab active px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm transition';
+        AudioSys.click();
+        renderCards();
+      };
+    });
+
+    // 啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      updateHeaderStats();
+      renderCards();
+    });
+  </script>
+</body>
+</html>

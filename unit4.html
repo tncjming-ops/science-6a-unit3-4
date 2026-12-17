@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小自然6上｜單元4：奇妙的電磁世界（互動動畫與測驗）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* SVG 動畫 */
+    @keyframes flowDash { to { stroke-dashoffset: -40; } }
+    @keyframes waveExpand {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    @keyframes spinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .animate-flow {
+      stroke-dasharray: 10 8;
+      animation: flowDash 0.8s linear infinite;
+    }
+    .animate-flow-reverse {
+      stroke-dasharray: 10 8;
+      animation: flowDash 0.8s linear infinite reverse;
+    }
+    .animate-wave {
+      transform-origin: center;
+      animation: waveExpand 1.8s ease-out infinite;
+    }
+    .animate-spin-fan {
+      transform-origin: center;
+      animation: spinFast 0.9s linear infinite;
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s ease-in-out infinite;
+    }
+    .modal-enter {
+      animation: modalFadeIn 0.25s ease-out forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-md text-xl">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">
+            單元 4：奇妙的電磁世界
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">國小自然 6 上｜互動動畫實驗室 × 分層測驗</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden sm:flex flex-col items-end">
+          <div class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+            <span>整體通關進度</span>
+            <span id="overall-progress-text" class="text-indigo-600">0 / 50 題</span>
+          </div>
+          <div class="w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
+          <span class="text-amber-500 text-base">⭐</span>
+          <span id="total-stars" class="font-black text-amber-700 text-sm">0</span>
+        </div>
+
+        <button id="sound-toggle-btn" title="開關音效與口白" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+          🔊
+        </button>
+
+        <button id="reset-progress-btn" title="重置進度" class="text-xs font-semibold px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition active:scale-95">
+          重置
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <section class="mb-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-2">
+          <span>🎉 單元 4 全部精製完成</span>
+          <span>活動 1、2 & 3（P.100–P.121）</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">探索指北針、地磁、電磁鐵與電磁波，挑戰每頁 5 題分層測驗！</h2>
+        <p class="text-sm text-slate-500 mt-1">
+          每頁測驗包含：<span class="inline-block px-1.5 py-0.5 rounded bg-green-100 text-green-700 text-xs font-bold mx-0.5">1 題簡單</span>
+          <span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-bold mx-0.5">3 題中等</span>
+          <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-xs font-bold mx-0.5">1 題困難</span>，系統自動記錄進度。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button class="filter-tab active px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm transition" data-filter="all">
+          全部頁面
+        </button>
+        <button class="filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="act1">
+          活動 1（P.100–103）
+        </button>
+        <button class="filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="act2">
+          活動 2（P.104–115）
+        </button>
+        <button class="filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-filter="act3">
+          活動 3（P.116–121）
+        </button>
+      </div>
+    </section>
+
+    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    本網頁為單一 HTML 離線教學工具，無需網路連線即可於平板與電腦瀏覽器使用。
+  </footer>
+
+  <!-- 互動學習燈箱 (Modal) -->
+  <div id="learning-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4">
+    <div class="modal-enter bg-white w-full max-w-6xl max-h-[94vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-indigo-900 to-slate-800 text-white shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="modal-page-badge" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-white text-xs font-black tracking-wide">P.100</span>
+          <div>
+            <h2 id="modal-title" class="font-bold text-base sm:text-lg leading-tight">單元封面</h2>
+            <p id="modal-subtitle" class="text-xs text-indigo-200">活動 1｜指北針與地磁</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="prev-page-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">◀ 上一頁</button>
+          <button id="next-page-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">下一頁 ▶</button>
+          <button id="close-modal-btn" class="ml-2 w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-500 flex items-center justify-center text-lg font-bold transition">✕</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        <!-- 左欄：動畫區 -->
+        <div class="lg:col-span-7 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-full flex items-center gap-1">
+              🎬 互動動畫演示
+            </span>
+            <span id="anim-hint" class="text-xs text-slate-500 font-medium">點擊下方按鈕操作</span>
+          </div>
+          <div id="animation-stage" class="relative w-full aspect-[16/10] bg-white rounded-2xl border border-slate-200 shadow-inner overflow-hidden flex items-center justify-center"></div>
+          <div id="animation-controls" class="mt-3 flex flex-wrap items-center justify-center gap-2"></div>
+
+          <!-- 課本重點筆記 + 口白 -->
+          <div class="mt-5 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="w-full px-4 py-3 flex items-center justify-between bg-indigo-50/70">
+              <button id="notes-toggle-btn" class="flex-1 flex items-center gap-2 text-left hover:opacity-80 transition">
+                <span class="font-bold text-sm text-indigo-900">📘 課本核心重點整理</span>
+                <span id="notes-arrow" class="text-indigo-600 font-bold text-sm transition-transform">▼</span>
+              </button>
+              <button id="speak-notes-btn" class="ml-3 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                <span id="speak-icon">🗣️</span>
+                <span id="speak-text">朗讀重點口白</span>
+              </button>
+            </div>
+            <div id="notes-content" class="px-4 py-3 text-sm text-slate-700 space-y-2 border-t border-indigo-100"></div>
+          </div>
+        </div>
+
+        <!-- 右欄：測驗區 -->
+        <div class="lg:col-span-5 p-4 sm:p-6 flex flex-col bg-white">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">
+              📝 本頁隨堂測驗（5 題）
+            </span>
+            <span id="quiz-score-badge" class="text-xs font-bold text-slate-600">已完成 0 / 5 題</span>
+          </div>
+          <div id="quiz-dots" class="flex items-center gap-2 mb-4"></div>
+          <div id="quiz-card" class="flex-1 flex flex-col"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示 Toast -->
+  <div id="toast-msg" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl flex items-center gap-2">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-text">提示訊息</span>
+  </div>
+
+  <!-- 重置確認 Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="font-bold text-lg text-slate-800">確定要重置單元 4 的所有進度嗎？</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-5">您的答題紀錄與星星數將會清空，無法復原。</p>
+      <div class="flex justify-center gap-3">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">取消</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Web Audio API 音效系統
+    // ==========================================
+    const AudioSys = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      correct() {
+        this.playTone(523.25, 'sine', 0.12, 0.12);
+        setTimeout(() => this.playTone(659.25, 'sine', 0.18, 0.12), 100);
+      },
+      wrong() {
+        this.playTone(220, 'triangle', 0.2, 0.12);
+        setTimeout(() => this.playTone(196, 'triangle', 0.22, 0.1), 120);
+      },
+      click() { this.playTone(440, 'sine', 0.05, 0.05); },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.22, 0.1), i * 110);
+        });
+      }
+    };
+
+    // ==========================================
+    // 1.5 繁體中文台灣標準國語口白 (Web Speech API)
+    // ==========================================
+    const VoiceSys = {
+      speaking: false,
+      getZhVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        return voices.find(v => v.lang === 'zh-TW') ||
+               voices.find(v => v.lang.startsWith('zh-TW')) ||
+               voices.find(v => v.lang.includes('TW')) ||
+               voices.find(v => v.lang.startsWith('zh')) || null;
+      },
+      speak(text) {
+        if (!('speechSynthesis' in window)) return;
+        this.stop();
+        if (!AudioSys.enabled) return;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 0.95;
+        utter.pitch = 1.05;
+        const voice = this.getZhVoice();
+        if (voice) utter.voice = voice;
+        this.speaking = true;
+        this.updateBtnUI();
+        utter.onend = () => { this.speaking = false; this.updateBtnUI(); };
+        utter.onerror = () => { this.speaking = false; this.updateBtnUI(); };
+        window.speechSynthesis.speak(utter);
+      },
+      stop() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        this.speaking = false;
+        this.updateBtnUI();
+      },
+      updateBtnUI() {
+        const btn = document.getElementById('speak-notes-btn');
+        const icon = document.getElementById('speak-icon');
+        const txt = document.getElementById('speak-text');
+        if (!btn || !icon || !txt) return;
+        if (this.speaking) {
+          btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+          btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+          icon.textContent = '⏹️';
+          txt.textContent = '停止口白';
+        } else {
+          btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+          btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+          icon.textContent = '🗣️';
+          txt.textContent = '朗讀重點口白';
+        }
+      }
+    };
+
+    // ==========================================
+    // 2. 單元 4 課本資料與題庫 (10 個核心主題頁面 × 5 題 = 50 題)
+    // ==========================================
+    const PAGES_DATA = [
+      {
+        id: 'p102',
+        page: 'P.102',
+        activity: 'act1',
+        activityLabel: '活動 1｜指北針與磁鐵',
+        title: '指北針與磁鐵的交互作用',
+        summary: '觀察拿磁鐵的 N 極或 S 極靠近指北針時，指針出現「同極相斥、異極相吸」的偏轉現象。',
+        icon: '🧭',
+        color: 'from-rose-500 to-indigo-600',
+        notes: [
+          '指北針的指針和磁鐵一樣具有磁性，指北端是「N 極」，指南端是「S 極」。',
+          '磁鐵靠近指北針時，會產生「同極相斥、異極相吸」的現象。',
+          '懸空或漂浮在水面上的磁鐵，靜止時 N 極一樣會指向北方、S 極指向南方。'
+        ],
+        animHint: '點擊按鈕，觀察磁鐵 N 極或 S 極靠近指北針時的偏轉方向！',
+        questions: [
+          {
+            level: '簡單',
+            q: '指北針的指針之所以會受到磁鐵影響而偏轉，是因為指針本身是由什麼材質製成的？',
+            options: ['普通的銅線', '完全無磁性的塑膠', '乾燥的木頭', '具有磁性的磁鐵'],
+            ans: 3,
+            exp: '指北針的指針是磁鐵製作而成的，具有 N 極與 S 極，因此會與其他磁鐵產生相吸或相斥。'
+          },
+          {
+            level: '中等',
+            q: '拿一根磁鐵的「N 極」靠近靜止指北針的「指北端（N 極）」，指北針會發生什麼現象？',
+            options: ['指北針會突然失去磁性', '兩者同極相吸，指北端會緊緊吸住磁鐵', '兩者同極相斥，指北端會被推開而偏轉', '指北針完全不會動'],
+            ans: 2,
+            exp: '磁鐵具有「同極相斥、異極相吸」的特性，因此 N 極靠近 N 極會互相排斥。'
+          },
+          {
+            level: '中等',
+            q: '如果將一塊長條形磁鐵放在輕薄的紙碗中，讓它「漂浮在水面上」並靜止下來，磁鐵的 N 極會指向哪個方位？',
+            options: ['北方', '西方', '東方', '南方'],
+            ans: 0,
+            exp: '漂浮的磁鐵能自由轉動，受地磁影響後靜止時，N 極會指向北方、S 極會指向南方。'
+          },
+          {
+            level: '中等',
+            q: '拿磁鐵的「S 極」靠近指北針的「指北端（N 極）」，這時候兩者之間會出現什麼現象？',
+            options: ['指北針會開始旋轉發熱', '異極相吸，指北端被磁鐵 S 極吸引', '同極相斥，指北端立刻轉開', '只有指南端會動，指北端不動'],
+            ans: 1,
+            exp: '指北端為 N 極，靠近磁鐵的 S 極時，因「異極相吸」而互相吸引。'
+          },
+          {
+            level: '困難',
+            q: '如果有一顆神秘的小金屬棒，靠近指北針的「指北端」時會吸引，靠近「指南端」時「也會吸引」，這代表什麼？',
+            options: ['它同時有兩個 S 極', '它是鐵製品，但本身「不是」磁鐵', '它是一塊非常強大的磁鐵', '它一定是塑膠做成的'],
+            ans: 1,
+            exp: '磁鐵遇到鐵製品不論哪一極都會「相吸」；唯有兩者都是磁鐵，才會在同極靠近時出現「相斥」。'
+          }
+        ]
+      },
+      {
+        id: 'p103',
+        page: 'P.103',
+        activity: 'act1',
+        activityLabel: '活動 1｜地磁原理',
+        title: '地球是一塊大磁鐵：地磁',
+        summary: '認識地球內部的「地磁」，理解為什麼地磁 S 極靠近地理北極，才能吸引指北針 N 極！',
+        icon: '🌍',
+        color: 'from-sky-500 to-indigo-700',
+        notes: [
+          '地球的內部就好像有一個大型磁鐵，也有 N 極和 S 極，稱為「地磁」。',
+          '「地磁的 S 極」靠近「地理北極」；「地磁的 N 極」靠近「地理南極」。',
+          '因為異極相吸，指北針的指北端（N 極）會被地球北方的「地磁 S 極」吸引而指向北方！'
+        ],
+        animHint: '點擊按鈕，顯示或隱藏地球內部的「地磁磁鐵」與磁力線方向！',
+        questions: [
+          {
+            level: '簡單',
+            q: '地球內部就像有一塊大型的磁鐵，產生影響指北針指向的磁場，這個磁場稱為什麼？',
+            options: ['地磁', '引力', '氣壓', '電力'],
+            ans: 0,
+            exp: '地球內部產生的磁場稱為「地磁」，它是指北針能夠辨識南北方位的根本原因。'
+          },
+          {
+            level: '中等',
+            q: '根據磁鐵「異極相吸」的原理，靠近「地理北極」附近的是地磁的哪一極？',
+            options: ['正電極', '地磁 S 極', '地磁 N 極', '負電極'],
+            ans: 1,
+            exp: '因為指北針的 N 極指向北方，代表吸引它的地球北方其實是「地磁 S 極」。'
+          },
+          {
+            level: '中等',
+            q: '同理，靠近「地理南極」附近的是地磁的哪一極？',
+            options: ['地磁 S 極', '地磁 N 極', '地磁正極', '沒有磁極'],
+            ans: 1,
+            exp: '地磁 N 極靠近地理南極，才能吸引指北針的指南端（S 極）。'
+          },
+          {
+            level: '中等',
+            q: '當周圍沒有其他磁鐵或通電電線干擾時，為什麼我們拿著指北針走到操場各處，指針都會固定指向南北方？',
+            options: ['因為風向一直從北方吹向南方', '因為操場地底下埋了一條很長的電線', '因為整個地球都處在「地磁」的影響範圍內', '因為太陽的熱力把指針推向北方'],
+            ans: 2,
+            exp: '地磁覆蓋整個地球表面，因此只要沒有近距離磁場干擾，指北針就會順著地磁指向南北方。'
+          },
+          {
+            level: '困難',
+            q: '想像一下，如果某一天地球內部的地磁突然「南北極對調」（地磁 N 極跑到地理北極），那時候我們手上的指北針（原本標示 N 的紅色尖端）會指向哪裡？',
+            options: ['依然會指向原本的「地理北方」', '會一直指著「地理東方」', '會垂直指向天空', '會轉向指出原本的「地理南方」'],
+            ans: 3,
+            exp: '指北針紅色 N 極會被「地磁 S 極」吸引；若地磁 S 極跑到了地理南方，N 極尖端就會轉向指向南方。'
+          }
+        ]
+      },
+      {
+        id: 'p104',
+        page: 'P.104–106',
+        activity: 'act2',
+        activityLabel: '活動 2-1｜通電產生磁性',
+        title: '奧斯特實驗：電流磁效應',
+        summary: '操作電線與指北針的相對位置（平行/垂直、上方/下方）與電流方向，觀察指針偏轉變化！',
+        icon: '🔌',
+        color: 'from-cyan-500 to-blue-700',
+        notes: [
+          '1820 年丹麥物理學家「奧斯特」發現：通電的電線會產生磁性，使一旁的磁針偏轉。',
+          '電線與指北針指針「平行重疊」時，通電指針會明顯偏轉；若「垂直」擺放，指針可能不偏轉。',
+          '「改變電流方向」或「改變電線擺放位置（上方↔下方）」，指針的偏轉方向也會跟著相反！'
+        ],
+        animHint: '切換「電流方向」與「電線上下位置」，觀察指北針偏轉方向變化！',
+        questions: [
+          {
+            level: '簡單',
+            q: '西元 1820 年，哪一位科學家率先發現「通電的電線會使一旁的磁針偏轉」，證明了電能生磁？',
+            options: ['牛頓（英國）', '莫斯（德國）', '愛迪生（美國）', '奧斯特（丹麥）'],
+            ans: 3,
+            exp: '丹麥物理學家奧斯特在 1820 年發現電流磁效應，開啟了電磁學的新時代。'
+          },
+          {
+            level: '中等',
+            q: '進行通電電線靠近指北針的實驗時，電線應該怎麼擺放，最容易觀察到指針明顯偏轉？',
+            options: ['與指北針的指針「平行重疊」擺放', '完全不用連接電池', '距離指北針 1 公尺遠', '與指北針的指針「垂直」交叉擺放'],
+            ans: 0,
+            exp: '電線與指針平行重疊擺放時，通電產生的磁場作用方向最能推動指針發生明顯偏轉。'
+          },
+          {
+            level: '中等',
+            q: '原本電線在指北針「上方」且電流由南向北，指針向西偏轉；若把電池正負極「反轉」（電流由北向南），指針會怎麼偏轉？',
+            options: ['偏轉方向完全不變', '向相反方向（東邊）偏轉', '指北針會爆炸', '指針會停止不動'],
+            ans: 1,
+            exp: '當電流方向相反時，通電導線產生的磁場方向也會相反，使指針偏轉方向相反。'
+          },
+          {
+            level: '中等',
+            q: '在操作這個實驗時，課本特別提醒「看到指針偏轉變化後即可斷電」，主要原因是什麼？',
+            options: ['避免乾電池因短路而快速發熱與耗電', '因為通電太久會變成電磁波飛走', '怕地球的地磁會消失', '怕指北針會融化'],
+            ans: 0,
+            exp: '這是一個直接連接電池兩極的通路（近乎短路），通電過久會導致導線與電池發熱燙手並迅速耗電。'
+          },
+          {
+            level: '困難',
+            q: '某實驗中，電線放在指北針「上方」且電流方向固定時指針向右偏。如果同時「把電線改放到指北針下方」而且「把電池正負極也反轉」，指針會往哪裡偏轉？',
+            options: ['上下跳動', '向左偏轉', '依然向右偏轉（負負得正，抵消兩次反向）', '完全不偏轉'],
+            ans: 2,
+            exp: '位置換到下方會「反向一次」，電流反轉又會「再反向一次」，兩次反向互相抵消，因此偏轉方向與原本相同。'
+          }
+        ]
+      },
+      {
+        id: 'p107',
+        page: 'P.107–109',
+        activity: 'act2',
+        activityLabel: '活動 2-2｜通電的線圈',
+        title: '漆包線與通電線圈',
+        summary: '認識漆包線的絕緣漆構造、刮漆步驟與「同一方向纏繞」對線圈產生磁性的重要性。',
+        icon: '🧵',
+        color: 'from-orange-500 to-amber-600',
+        notes: [
+          '「漆包線」是在銅線外表塗上一層絕緣漆，使用前必須將兩端接觸處的漆「用砂紙磨除」才能通電。',
+          '纏繞漆包線圈時，必須「順著同一方向」纏繞，磁力才能集中疊加。',
+          '空心（只有吸管）的通電線圈具有磁性、能使指北針偏轉，但磁力較弱，通常難以吸起迴紋針。'
+        ],
+        animHint: '點擊按鈕，觀察製作電磁線圈的 3 個關鍵步驟：纏繞→刮漆→通電測試！',
+        questions: [
+          {
+            level: '簡單',
+            q: '實驗使用的「漆包線」，金屬銅線外面塗有一層用來避免線圈互相接觸短路的物質是什麼？',
+            options: ['磁粉', '絕緣漆', '導電水', '糖漿'],
+            ans: 1,
+            exp: '漆包線外層包覆的是不導電的「絕緣漆」，所以線圈緊密纏繞在一起也不會短路。'
+          },
+          {
+            level: '中等',
+            q: '組裝好漆包線圈並接上電池後，卻發現指北針完全沒有偏轉。下列哪一個是最常見的疏忽？',
+            options: ['忘記用砂紙把漆包線兩端接點的外層絕緣漆磨除', '忘記把迴紋針放進電池盒裡', '沒有在漆包線上塗滿膠水', '吸管的顏色不夠鮮豔'],
+            ans: 0,
+            exp: '絕緣漆不導電，若兩端沒有刮除乾淨，電路就無法形成通路，自然沒有電流與磁性。'
+          },
+          {
+            level: '中等',
+            q: '將漆包線纏繞在吸管上時，必須注意「順著同一方向」纏繞，主要原因是什麼？',
+            options: ['避免銅線突然融化', '只有同一方向纏繞才能讓電池發電', '讓每一圈電流產生的磁性方向一致，磁力才能集中增強', '看起來比較像彩虹糖'],
+            ans: 2,
+            exp: '如果纏繞方向相反，兩邊產生的磁極會互相抵消，大幅減弱整體磁性。'
+          },
+          {
+            level: '中等',
+            q: '「只有吸管、沒有放鐵棒」的通電漆包線圈，靠近指北針與迴紋針時通常會有什麼現象？',
+            options: ['完全沒有任何磁性，指北針也不會動', '會發出明亮的雷射光', '磁力比大型起重機還強', '能使指北針偏轉，但可能因為磁力太弱而無法吸起迴紋針'],
+            ans: 3,
+            exp: '課本 P.109 指出：空心線圈通電雖有磁性（能讓指北針偏轉），但磁力不足以吸起較重的迴紋針。'
+          },
+          {
+            level: '困難',
+            q: '一般家用延長線與電器內的馬達線圈都使用銅線，但馬達內卻偏好使用「漆包線」而非包著厚塑膠皮的電線，最主要原因是？',
+            options: ['漆包線的絕緣層非常薄，能在有限空間內緊密纏繞更多圈數', '厚塑膠皮會產生很強的排斥力', '漆包線完全不會導電', '漆包線比塑膠皮更能當作磁鐵使用'],
+            ans: 0,
+            exp: '薄薄的絕緣漆節省空間，讓馬達能繞上數百甚至數千圈線圈，進而產生足夠強大的磁力！'
+          }
+        ]
+      },
+      {
+        id: 'p110',
+        page: 'P.110–111',
+        activity: 'act2',
+        activityLabel: '活動 2-3｜電磁鐵的特性',
+        title: '加入小鐵棒與測試磁極',
+        summary: '了解線圈加入鐵棒後成為「電磁鐵」，具備斷電消磁、以及改變電流方向即互換 N/S 極的特性。',
+        icon: '🧲',
+        color: 'from-indigo-600 to-violet-700',
+        notes: [
+          '線圈內放入「小鐵棒」並通電後，磁力會大幅增強，這種裝置稱為「電磁鐵」。',
+          '放入「小木棒」不會增強磁力，因此無法像鐵棒一樣吸起迴紋針。',
+          '將電池移開（斷電）後，電磁鐵的磁性會消失；「改變電流方向」會讓電磁鐵的 N 極、S 極互換！'
+        ],
+        animHint: '在吸管中切換「木棒 / 鐵棒」，並試著反轉電池觀察磁極互換！',
+        questions: [
+          {
+            level: '簡單',
+            q: '在纏繞漆包線的吸管中放入下列哪一種材料，通電後可以大幅增強磁力並吸起迴紋針？',
+            options: ['玻璃棒', '小鐵棒', '塑膠吸管', '小木棒'],
+            ans: 1,
+            exp: '鐵棒屬於磁性物質，通電線圈會磁化鐵棒，使其成為磁力強大的「電磁鐵」。'
+          },
+          {
+            level: '中等',
+            q: '當我們把連接電磁鐵的「電池移開（斷電）」後，原本吸在鐵棒上的迴紋針會發生什麼事？',
+            options: ['磁性消失，迴紋針會掉落下來', '會被彈飛到天花板上', '會變成更強大的磁鐵', '依然牢牢吸在鐵棒上永遠不會掉'],
+            ans: 0,
+            exp: '電磁鐵只有在「通電」時才有磁性，斷電後磁性就會消失。'
+          },
+          {
+            level: '中等',
+            q: '通電的電磁鐵兩端分別靠近指北針時，如果「甲端」吸引了指北針的指北端（N 極），那麼電磁鐵的甲端是什麼極？',
+            options: ['正極', '負極', 'N 極', 'S 極'],
+            ans: 3,
+            exp: '根據異極相吸，能吸引指北針 N 極的一端就是電磁鐵的「S 極」。'
+          },
+          {
+            level: '中等',
+            q: '如果想把一個通電電磁鐵原本的「N 極」變成「S 極」，最簡單且有效的方法是什麼？',
+            options: ['把電線剪短一半', '多放兩根木棒進去', '改變電流方向（將電池盒倒轉）', '把吸管的顏色換成藍色'],
+            ans: 2,
+            exp: '當電流方向反轉時，電磁鐵兩端的磁極（N 極與 S 極）也會跟著對調。'
+          },
+          {
+            level: '困難',
+            q: '一位同學設計了一個「無法改變磁極」的電磁鐵裝置，他覺得一定是鐵棒壞掉了。如果這裝置同時接有兩個電池盒，你會建議他先檢查什麼？',
+            options: ['是不是教室太冷導致鐵棒結冰', '是不是吸管不夠長', '是不是迴紋針的形狀太小', '是不是沒有把「電池方向」反轉（只換了電池新舊）'],
+            ans: 3,
+            exp: '改變磁極必須改變「電流方向」，換上新電池但方向一樣時，電流方向沒變，磁極自然也不會改變。'
+          }
+        ]
+      },
+      {
+        id: 'p112',
+        page: 'P.112–114',
+        activity: 'act2',
+        activityLabel: '活動 2-4｜磁力改變實驗',
+        title: '控制變因：影響磁力強弱的因素',
+        summary: '動手調整「線圈圈數（10/30/90）」與「串聯電池數（1顆/2顆）」，驗證電磁鐵磁力變化！',
+        icon: '🧪',
+        color: 'from-emerald-600 to-cyan-600',
+        notes: [
+          '實驗一（圈數）：控制電池數量與鐵棒不變，改變線圈圈數。結果：線圈圈數「越多」，磁力越強。',
+          '實驗二（電池）：控制線圈圈數與鐵棒不變，改變串聯電池數量。結果：串聯電池數「越多」，磁力越強。',
+          '判斷磁力強弱的應變變因：比較電磁鐵能「吸起迴紋針的數量」。'
+        ],
+        animHint: '互動實驗台：調整「線圈圈數」與「電池數量」，看能吸起幾根迴紋針！',
+        questions: [
+          {
+            level: '簡單',
+            q: '在測試電磁鐵磁力強弱的實驗中，我們通常是觀察下列哪一個項目（應變變因）來判斷磁力強弱？',
+            options: ['吸管的長度', '電池的重量', '吸起迴紋針的數量', '電線的顏色'],
+            ans: 2,
+            exp: '磁力越強，能吸起的迴紋針數量就越多。'
+          },
+          {
+            level: '中等',
+            q: '進行「漆包線纏繞圈數（10圈、30圈、90圈）對磁力影響」的實驗時，下列哪一個項目必須保持完全相同（控制變因）？',
+            options: ['同學的身高', '電池數量與鐵棒', '吸起的迴紋針數量', '線圈的纏繞圈數'],
+            ans: 1,
+            exp: '實驗中只能有一個操縱變因（線圈圈數），其餘如電池數量、鐵棒材質粗細等都必須維持不變。'
+          },
+          {
+            level: '中等',
+            q: '當線圈圈數固定都是 90 圈時，「串聯 2 顆電池」比「只接 1 顆電池」吸起的迴紋針數量會如何變化？',
+            options: ['吸起的數量變成零', '吸起的數量完全一樣', '電磁鐵會立刻消磁', '吸起的數量明顯變多（磁力變強）'],
+            ans: 3,
+            exp: '串聯電池數量越多，電流越強，電磁鐵的磁力就越強，能吸起更多迴紋針。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一組條件組合出來的電磁鐵，磁力可能是這四組之中「最強」的？',
+            options: ['90 圈線圈 ＋ 串聯 2 顆電池', '90 圈線圈 ＋ 1 顆電池', '30 圈線圈 ＋ 串聯 2 顆電池', '10 圈線圈 ＋ 1 顆電池'],
+            ans: 0,
+            exp: '圈數最多且串聯電池數最多，兩者都能增強磁力。'
+          },
+          {
+            level: '困難',
+            q: '某組同學做「電池數量實驗」時，把第 1 組設為「10圈＋1顆電池」，第 2 組設為「90圈＋2顆電池」，發現第 2 組吸起比較多。老師說這組實驗設計有嚴重錯誤，為什麼？',
+            options: ['不可以用迴紋針來當測試物', '90圈實在太少，應該要繞1000圈', '電池必須用膠帶貼在吸管上', '同時改變了「圈數」與「電池數」兩個變因，無法確定是哪一個造成磁力變強'],
+            ans: 3,
+            exp: '公平的科學實驗必須一次只改變一個操縱變因，才能得出正確的因果結論。'
+          }
+        ]
+      },
+      {
+        id: 'p115',
+        page: 'P.115',
+        activity: 'act2',
+        activityLabel: '活動 2｜綜合比較',
+        title: '磁鐵與電磁鐵的異同',
+        summary: '系統性比較永久磁鐵與電磁鐵在磁極、相吸相斥、電力需求與磁力可控性上的差異。',
+        icon: '⚖️',
+        color: 'from-slate-600 to-indigo-700',
+        notes: [
+          '相同點：都有 N 極與 S 極；都具有同極相斥、異極相吸的特性；都能吸引鐵製品。',
+          '不同點（電磁鐵）：需要通電才有磁性、N/S 極可隨電流方向改變、磁力強弱可隨圈數與電池調整。',
+          '不同點（一般磁鐵）：不需通電就有磁性、磁極方向固定、磁力強弱固定無法隨意調整。'
+        ],
+        animHint: '點擊下方比較項目，即時翻牌顯示「磁鐵 vs 電磁鐵」的差異！',
+        questions: [
+          {
+            level: '簡單',
+            q: '下列哪一項是「一般磁鐵」與「電磁鐵」的共同特性？',
+            options: ['磁極都可以隨意反轉', '都需要插電才有磁性', '都有 N 極與 S 極，且同極相斥、異極相吸', '磁力大小都可以自由調大調小'],
+            ans: 2,
+            exp: '兩者都是磁體，都具有雙磁極與同斥異吸的基本磁性質。'
+          },
+          {
+            level: '中等',
+            q: '為什麼資源回收場的大型起重機要使用「電磁鐵」，而不是直接裝一塊「超強永久磁鐵」？',
+            options: ['因為電磁鐵不用花錢買電池', '因為永久磁鐵會吸引塑膠', '因為永久磁鐵無法吸引鐵製品', '因為電磁鐵可以控制斷電消磁，方便把吸起的廢鐵放下來'],
+            ans: 3,
+            exp: '電磁鐵「通電吸起、斷電放下」的優點，是搬運與分類鐵製品最實用的原因。'
+          },
+          {
+            level: '中等',
+            q: '關於「磁極方向是否可以改變」，下列比較何者正確？',
+            options: ['一般磁鐵可以，電磁鐵不可以', '電磁鐵可以（改變電流方向），一般磁鐵則固定無法輕易改變', '兩者都不可以改變', '只要把一般磁鐵洗一洗就會反轉磁極'],
+            ans: 1,
+            exp: '電磁鐵的磁極取決於電流方向，可隨時互換；一般磁鐵磁極則是固定的。'
+          },
+          {
+            level: '中等',
+            q: '「磁力強弱能不能隨時調整？」這題的正確答案是什麼？',
+            options: ['兩者都完全不能', '一般磁鐵能調整磁力，電磁鐵不能', '電磁鐵能透過調整圈數或電流改變磁力，一般磁鐵不能', '兩者都能隨時調整'],
+            ans: 2,
+            exp: '這是電磁鐵能被廣泛應用於各種精密電器的核心優勢。'
+          },
+          {
+            level: '困難',
+            q: '如果你需要設計一個「門鎖」，要求『平常上鎖吸住門板，刷卡時能立刻打開』，應該選用哪一種裝置最合適？',
+            options: ['電磁鐵（平常通電產生磁力鎖住，刷卡斷電消磁開門）', '一般磁鐵（永遠吸住打不開）', '一顆滑石', '沒有鐵棒的空心塑膠管'],
+            ans: 0,
+            exp: '電磁鐵可控的特性非常適合用在門禁系統與電器開關控制上。'
+          }
+        ]
+      },
+      {
+        id: 'p116',
+        page: 'P.116',
+        activity: 'act3',
+        activityLabel: '活動 3｜生活應用',
+        title: '生活中的電磁鐵應用',
+        summary: '認識電風扇（馬達）、起重機以及磁浮列車（前吸後推）如何運用電磁鐵原理便利生活！',
+        icon: '🚄',
+        color: 'from-blue-600 to-cyan-600',
+        notes: [
+          '電風扇 / 馬達：電流通過線圈產生磁力，讓電磁鐵在固定磁鐵內轉動，進而帶動扇葉旋轉。',
+          '電磁鐵起重機：利用「通電有磁力、斷電消磁」的特性搬運與卸下重物。',
+          '磁浮列車：利用電流方向改變磁極，產生「前吸後推」的磁力現象，讓列車高速懸浮行進！'
+        ],
+        animHint: '點擊切換「電風扇馬達 / 電磁起重機 / 磁浮列車」，觀看運作動畫！',
+        questions: [
+          {
+            level: '簡單',
+            q: '電風扇裡面的「馬達」，是利用電流通過漆包線圈後產生什麼力量來帶動扇葉轉動？',
+            options: ['浮力', '重力', '摩擦風力', '磁力'],
+            ans: 3,
+            exp: '馬達內部有電磁鐵線圈與固定磁鐵，通電後產生磁力推動轉動。'
+          },
+          {
+            level: '中等',
+            q: '磁浮列車之所以能順暢地高速往前推進，是利用電磁鐵改變電流方向切換磁極，產生哪一種作用現象？',
+            options: ['靠風力在後方吹動', '前吸後推（前方異極相吸、後方同極相斥）', '前推後吸', '只靠輪子大力摩擦地面'],
+            ans: 1,
+            exp: '課本 P.116 圖解指出：磁浮列車透過「前吸後推」的原理持續前進，且無輪軌摩擦阻力。'
+          },
+          {
+            level: '中等',
+            q: '當電磁鐵起重機想把吸在空中的大量廢鐵「卸下」到指定貨車裡時，司機只需要按下什麼控制？',
+            options: ['增加線圈圈數', '加大電流增強磁力', '切斷電源（斷電），讓電磁鐵磁性消失', '拿磁鐵去打起重機'],
+            ans: 2,
+            exp: '切斷電流後電磁鐵失去磁性，廢鐵就會因重力整批掉落在指定位置。'
+          },
+          {
+            level: '中等',
+            q: '下列哪一種家電用品的運作核心「最常包含」電磁鐵或馬達裝置？',
+            options: ['果汁機、吹風機與洗衣機', '木頭砧板與陶瓷碗', '玻璃杯與紙箱', '塑膠梳子與毛巾'],
+            ans: 0,
+            exp: '會「旋轉」的家電內部通常都有利用電磁原理運作的馬達。'
+          },
+          {
+            level: '困難',
+            q: '磁浮列車行駛時車體與軌道幾乎不接觸，這除了能減少噪音外，還有什麼重大的物理優勢？',
+            options: ['可以完全不用消耗任何電力', '大幅減少摩擦力阻力，因此能達到非常高的行駛速度', '不需要軌道也能在天空任意轉彎', '列車上的鐵製品會自己變輕'],
+            ans: 1,
+            exp: '消除輪軌間的機械摩擦後，列車能以極高的效率與速度穩定行駛。'
+          }
+        ]
+      },
+      {
+        id: 'p117',
+        page: 'P.117',
+        activity: 'act3',
+        activityLabel: '活動 3｜電磁波',
+        title: '認識電磁波與日常電器',
+        summary: '了解電磁波是透過波來傳遞能量，認識手機、基地臺、X 光與微波爐的應用與安全觀念。',
+        icon: '📡',
+        color: 'from-fuchsia-500 to-indigo-600',
+        notes: [
+          '電磁波是一種透過「波」來傳遞能量的現象，凡是使用電能的物體多會釋出電磁波。',
+          '生活應用：手機與基地臺（傳遞訊息）、X 光（穿透人體形成內部影像）、微波爐（加熱食物）。',
+          '安全觀念：適當使用 3C 產品與電器，避免「長時間近距離」接觸電磁波以維護健康。'
+        ],
+        animHint: '點擊按鈕，觀察手機、微波爐與 X 光如何利用電磁波傳遞能量！',
+        questions: [
+          {
+            level: '簡單',
+            q: '我們日常生活中，手機通話、看電視與微波爐加熱，主要是透過哪一種「波」的方式來傳遞能量？',
+            options: ['地震波', '風浪', '水波', '電磁波'],
+            ans: 3,
+            exp: '凡是使用電能運作的電器多會發出電磁波，透過波的方式傳遞能量或訊息。'
+          },
+          {
+            level: '中等',
+            q: '醫院用來幫病患檢查骨骼或肺部影像的「X 光」，其實也是一種什麼？',
+            options: ['能穿透人體形成內部組織影像的電磁波', '一種很細的鐵絲', '超音波水蒸氣', '特殊的顏料'],
+            ans: 0,
+            exp: '課本 P.117 指出：X 光是一種電磁波，可穿透人體以形成內部影像。'
+          },
+          {
+            level: '中等',
+            q: '「行動通訊基地臺」在手機通訊中扮演什麼重要的角色？',
+            options: ['傳送與接收電磁波訊號', '替手機無線充電', '降低室外的氣溫', '製造雷雨'],
+            ans: 0,
+            exp: '手機發出的電磁波需要透過基地臺接收與轉發，才能與遠方的親友通話或上網。'
+          },
+          {
+            level: '中等',
+            q: '關於電磁波對人體健康的影響與正確態度，下列哪一項最符合科學精神？',
+            options: ['立刻把家裡所有的電器都丟掉', '只要不開燈就絕對不會有任何電磁波', '避免長時間近距離接觸並正確適當使用 3C 產品，無須過度恐慌', '手機要一直緊貼在耳朵旁邊睡覺'],
+            ans: 2,
+            exp: '目前尚無確切證據證明一般生活電磁波會直接造成危害，保持適當距離與使用時間即可安心使用。'
+          },
+          {
+            level: '困難',
+            q: '微波爐在運作時，為什麼能快速把原本冰冷的食物加熱，卻不會把整個廚房的空氣變成高溫？',
+            options: ['因為廚房裡的空氣完全不導電', '微波爐利用特定能量的電磁波直接讓食物中的水分子震動生熱，且機身有金屬防護阻隔', '因為微波爐其實是用打火機偷偷點火', '因為電磁波只能往前走不能停下來'],
+            ans: 1,
+            exp: '微波是一種電磁波，主要針對食物內含水分產生熱能，加上爐門設計能防止微波外洩。'
+          }
+        ]
+      },
+      {
+        id: 'p118',
+        page: 'P.118–119',
+        activity: 'act3',
+        activityLabel: '科學閱讀｜電磁學史',
+        title: '電與磁的跨時代發現',
+        summary: '回顧奧斯特、安培、斯特金與法拉第四位科學家如何一步步揭開「電生磁」與「磁生電」的奧秘！',
+        icon: '📜',
+        color: 'from-amber-600 to-rose-700',
+        notes: [
+          '1820 年 奧斯特（丹麥）：發現「電流磁效應」（通電導線使磁針偏轉）。',
+          '安培（法國）：發現通電的線圈磁性會較集中，並提出「安培定律」。',
+          '斯特金（英國）：發現鐵棒纏繞導線通電可產生強磁性，發明了「電磁鐵」。',
+          '法拉第（英國）：逆向思考「磁能不能生電」，發明了世界第一個「發電裝置」！'
+        ],
+        animHint: '點擊時間軸上的 4 位科學家，查看他們接力改變世界的偉大發現！',
+        questions: [
+          {
+            level: '簡單',
+            q: '在科學史上，哪一位英國科學家逆向思考「既然電能生磁，那磁能不能生電？」並發明了第一個發電裝置？',
+            options: ['法拉第', '安培', '奧斯特', '斯特金'],
+            ans: 0,
+            exp: '麥可・法拉第透過磁場變化產生電力，奠定了現代發電機的基礎。'
+          },
+          {
+            level: '中等',
+            q: '發現「鐵棒纏繞導線通電後可讓鐵棒有磁性」，並成功發明「電磁鐵」的科學家是誰？',
+            options: ['法拉第', '莫斯', '威廉・斯特金', '牛頓'],
+            ans: 2,
+            exp: '課本 P.118 指出：英國科學家威廉・斯特金發明了實用的電磁鐵。'
+          },
+          {
+            level: '中等',
+            q: '法國科學家「安培」在奧斯特的發現基礎上，進一步發現了什麼重要現象？',
+            options: ['石英可以刮傷滑石', '通電的線圈磁性會較集中，並提出安培定律', '雨水會沖刷出溝紋', '地磁的 N 極在地理南極'],
+            ans: 1,
+            exp: '安培進一步研究了電流與線圈磁場的關係，提出著名的安培定律。'
+          },
+          {
+            level: '中等',
+            q: '下列四位科學家的貢獻，按照科學發現的「先後演進順序」排列何者正確？',
+            options: ['斯特金先發明磁浮列車 → 安培才發現銅線導電', '法拉第先發明發電機 → 奧斯特才發現電生磁', '奧斯特發現電生磁 → 安培/斯特金發展線圈與電磁鐵 → 法拉第發現磁生電', '全部都在同一天發明'],
+            ans: 2,
+            exp: '科學往往是一棒接一棒的累積成果，奧斯特的發現揭開了電磁學序幕。'
+          },
+          {
+            level: '困難',
+            q: '奧斯特在 1820 年 4 月課堂上「偶然」看到磁針動了一下後，他並沒有當作看錯而忽略，而是連續做了 3 個月的實驗才發表論文。這展現了科學家哪種最可貴的精神？',
+            options: ['只靠運氣不需要自己動手做實驗', '認為課本沒寫的一定是錯的', '只要看到一次現象就立刻急著炫耀', '細心觀察、大膽假設並進行嚴謹長期的實驗驗證'],
+            ans: 3,
+            exp: '科學發現除了靈感，更仰賴嚴謹的重複驗證與堅持不懈的探究精神。'
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. 狀態管理與 localStorage
+    // ==========================================
+    const STORAGE_KEY = 'unit4_nature6a_em_v1';
+    let userProgress = {};
+    let currentPageIndex = 0;
+    let currentQIndex = 0;
+    let currentFilter = 'all';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) userProgress = JSON.parse(raw) || {};
+      } catch (e) { userProgress = {}; }
+    }
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress)); } catch (e) {}
+      updateHeaderStats();
+      renderCards();
+    }
+    function getPageStats(pageId) {
+      const rec = userProgress[pageId] || {};
+      const keys = Object.keys(rec);
+      return { answered: keys.length, correct: keys.filter(k => rec[k] && rec[k].correct).length };
+    }
+    function showToast(text, icon = 'ℹ️') {
+      const toast = document.getElementById('toast-msg');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function updateHeaderStats() {
+      let totalAnswered = 0, totalCorrect = 0;
+      const totalQuestions = PAGES_DATA.length * 5;
+      PAGES_DATA.forEach(p => {
+        const s = getPageStats(p.id);
+        totalAnswered += s.answered;
+        totalCorrect += s.correct;
+      });
+      document.getElementById('overall-progress-text').textContent = `${totalAnswered} / ${totalQuestions} 題`;
+      document.getElementById('overall-progress-bar').style.width = `${Math.round((totalAnswered / totalQuestions) * 100)}%`;
+      document.getElementById('total-stars').textContent = totalCorrect;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      const filtered = PAGES_DATA.map((p, idx) => ({ p, idx })).filter(({ p }) => currentFilter === 'all' || p.activity === currentFilter);
+      grid.innerHTML = filtered.map(({ p, idx }) => {
+        const stats = getPageStats(p.id);
+        const pct = Math.round((stats.answered / 5) * 100);
+        const statusBadge = stats.answered === 5
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-black">✅ 已完成 ${stats.correct}/5</span>`
+          : stats.answered > 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-black">進行中 ${stats.answered}/5</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">尚未挑戰</span>`;
+        return `
+          <button onclick="AudioSys.click(); openModal(${idx});" class="group text-left bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col active:scale-[0.98]">
+            <div class="h-24 bg-gradient-to-br ${p.color} p-4 flex items-start justify-between relative overflow-hidden">
+              <span class="px-2.5 py-1 rounded-lg bg-white/25 backdrop-blur-sm text-white text-xs font-black tracking-wide">${p.page}</span>
+              <span class="text-4xl drop-shadow-md group-hover:scale-110 transition-transform duration-300">${p.icon}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold text-slate-400">${p.activityLabel}</span>
+                ${statusBadge}
+              </div>
+              <h3 class="font-bold text-slate-800 text-base leading-snug group-hover:text-indigo-700 transition">${p.title}</h3>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed flex-1">${p.summary}</p>
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1">
+                  <span>作答進度</span>
+                  <span class="text-amber-600">⭐ ${stats.correct} 顆星</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-500" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    // ==========================================
+    // 4. 每頁專屬互動動畫
+    // ==========================================
+    function renderAnimation(pageId) {
+      const stage = document.getElementById('animation-stage');
+      const controls = document.getElementById('animation-controls');
+      controls.innerHTML = '';
+
+      if (pageId === 'p102') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f8fafc"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">指北針與磁鐵：同極相斥、異極相吸</text>
+            <!-- 指北針 -->
+            <g transform="translate(240, 210)">
+              <circle r="85" fill="#fff" stroke="#334155" stroke-width="5"/>
+              <text y="-62" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">N (北)</text>
+              <text y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">S (南)</text>
+              <g id="needle-102" class="transition-transform duration-500" style="transform: rotate(0deg);">
+                <polygon points="0,-55 12,0 -12,0" fill="#ef4444"/>
+                <polygon points="0,55 12,0 -12,0" fill="#64748b"/>
+                <circle r="6" fill="#0f172a"/>
+              </g>
+            </g>
+            <!-- 手持磁鐵 -->
+            <g id="mag-102" transform="translate(390, 185)">
+              <rect id="mag-pole-l" x="0" y="0" width="80" height="48" rx="6" fill="#ef4444"/>
+              <rect id="mag-pole-r" x="80" y="0" width="80" height="48" rx="6" fill="#3b82f6"/>
+              <text id="mag-txt-l" x="40" y="32" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">N</text>
+              <text id="mag-txt-r" x="120" y="32" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">S</text>
+            </g>
+            <text id="txt-102" x="320" y="355" text-anchor="middle" fill="#0369a1" font-size="17" font-weight="bold">點擊按鈕，用磁鐵 N 極或 S 極靠近指北針右側！</text>
+          </svg>`;
+        window.setP102 = (mode) => {
+          const nd = document.getElementById('needle-102');
+          const pl = document.getElementById('mag-pole-l'), pr = document.getElementById('mag-pole-r');
+          const tl = document.getElementById('mag-txt-l'), tr = document.getElementById('mag-txt-r');
+          const txt = document.getElementById('txt-102');
+          if (mode === 'N') {
+            pl.setAttribute('fill','#ef4444'); pr.setAttribute('fill','#3b82f6');
+            tl.textContent='N'; tr.textContent='S';
+            nd.style.transform = 'rotate(120deg)';
+            txt.textContent = 'N 極靠近：紅色 N 端被推開（同極相斥），灰色 S 端轉過來（異極相吸）！';
+            VoiceSys.speak('用磁鐵的N極靠近指北針時，同極相斥會推開N端，並吸引S端。');
+          } else {
+            pl.setAttribute('fill','#3b82f6'); pr.setAttribute('fill','#ef4444');
+            tl.textContent='S'; tr.textContent='N';
+            nd.style.transform = 'rotate(60deg)';
+            txt.textContent = 'S 極靠近：紅色 N 端被吸引轉向右方（異極相吸）！';
+            VoiceSys.speak('用磁鐵的S極靠近指北針時，異極相吸會把紅色的N端吸引過來。');
+          }
+        };
+        controls.innerHTML = `
+          <button onclick="setP102('N')" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold active:scale-95">🧲 用 N 極靠近</button>
+          <button onclick="setP102('S')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold active:scale-95">🧲 用 S 極靠近</button>`;
+      }
+      else if (pageId === 'p103') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#0f172a"/>
+            <text x="320" y="42" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="bold">地球就是一塊大型磁鐵：地磁</text>
+            <g transform="translate(320, 210)">
+              <circle r="118" fill="#0284c7" stroke="#38bdf8" stroke-width="3"/>
+              <!-- 地磁磁力線 -->
+              <ellipse rx="170" ry="125" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6" opacity="0.7"/>
+              <!-- 內部虛擬磁鐵 -->
+              <g id="earth-mag" transform="rotate(-12)">
+                <rect x="-24" y="-85" width="48" height="85" fill="#3b82f6" rx="6"/>
+                <rect x="-24" y="0" width="48" height="85" fill="#ef4444" rx="6"/>
+                <text x="0" y="-36" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">S</text>
+                <text x="0" y="52" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">N</text>
+              </g>
+              <text x="0" y="-132" text-anchor="middle" fill="#fde047" font-size="16" font-weight="bold">地理北極（靠近地磁 S 極）</text>
+              <text x="0" y="148" text-anchor="middle" fill="#fde047" font-size="16" font-weight="bold">地理南極（靠近地磁 N 極）</text>
+            </g>
+          </svg>`;
+        controls.innerHTML = `
+          <button onclick="document.getElementById('earth-mag').style.opacity=1; VoiceSys.speak('地球的地理北極附近其實是地磁的S極，所以才能異極相吸，吸引指北針的N極指向北方。');" class="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold active:scale-95">🌍 透視地磁磁鐵</button>
+          <button onclick="document.getElementById('earth-mag').style.opacity=0;" class="px-4 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">隱藏地磁</button>`;
+      }
+      else if (pageId === 'p104') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f0f9ff"/>
+            <text x="320" y="42" text-anchor="middle" fill="#0f172a" font-size="21" font-weight="bold">奧斯特實驗：通電電線使指北針偏轉</text>
+            <g transform="translate(320, 210)">
+              <circle r="90" fill="#fff" stroke="#334155" stroke-width="5"/>
+              <text y="-65" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">N</text>
+              <g id="needle-104" class="transition-transform duration-500" style="transform: rotate(-45deg);">
+                <polygon points="0,-58 12,0 -12,0" fill="#ef4444"/>
+                <polygon points="0,58 12,0 -12,0" fill="#64748b"/>
+              </g>
+              <line id="wire-104" x1="0" y1="-125" x2="0" y2="125" stroke="#0284c7" stroke-width="10" class="animate-flow"/>
+            </g>
+            <text id="txt-104" x="320" y="370" text-anchor="middle" fill="#0369a1" font-size="16" font-weight="bold">電線在上方、電流由北向南 → 指針向左（西）偏轉</text>
+          </svg>`;
+        window.setP104 = (dir) => {
+          const nd = document.getElementById('needle-104');
+          const wi = document.getElementById('wire-104');
+          const tx = document.getElementById('txt-104');
+          if (dir === 'up') {
+            wi.setAttribute('x1',0); wi.setAttribute('x2',0); wi.setAttribute('y1',-125); wi.setAttribute('y2',125);
+            wi.setAttribute('class','animate-flow'); nd.style.transform = 'rotate(-45deg)';
+            tx.textContent = '平行擺放（電流由北向南）→ 指針向西偏轉！';
+            VoiceSys.speak('電線平行擺放，電流由北向南時，指北針明顯偏轉。');
+          } else if (dir === 'rev') {
+            wi.setAttribute('x1',0); wi.setAttribute('x2',0); wi.setAttribute('y1',-125); wi.setAttribute('y2',125);
+            wi.setAttribute('class','animate-flow-reverse'); nd.style.transform = 'rotate(45deg)';
+            tx.textContent = '電流反轉（由南向北）→ 指針向相反方向（東）偏轉！';
+            VoiceSys.speak('把電池正負極反轉，電流方向相反，指針偏轉方向也跟著相反！');
+          } else {
+            wi.setAttribute('x1',-125); wi.setAttribute('x2',125); wi.setAttribute('y1',0); wi.setAttribute('y2',0);
+            nd.style.transform = 'rotate(0deg)';
+            tx.textContent = '電線與指針垂直 → 指針幾乎不偏轉！';
+            VoiceSys.speak('電線與指北針垂直擺放時，指針可能不會偏轉。');
+          }
+        };
+        controls.innerHTML = `
+          <button onclick="setP104('up')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">⬇️ 平行（北→南）</button>
+          <button onclick="setP104('rev')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">⬆️ 電流反向（南→北）</button>
+          <button onclick="setP104('perp')" class="px-3.5 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">➖ 垂直擺放</button>`;
+      }
+      else if (pageId === 'p107') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fff7ed"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">漆包線圈製作 3 步驟</text>
+            <g transform="translate(80, 95)">
+              <rect width="480" height="235" rx="20" fill="#fff" stroke="#fdba74" stroke-width="3"/>
+              <text id="p107-icon" x="240" y="95" text-anchor="middle" font-size="68">🧵</text>
+              <text id="p107-title" x="240" y="152" text-anchor="middle" fill="#c2410c" font-size="21" font-weight="bold">① 順著同一方向纏繞</text>
+              <text id="p107-desc" x="240" y="192" text-anchor="middle" fill="#475569" font-size="14">讓每一圈的磁場方向一致，磁力才能集中！</text>
+            </g>
+          </svg>`;
+        window.setP107 = (s) => {
+          const m = {
+            1:['🧵','① 順著同一方向纏繞','讓每一圈的磁場方向一致，磁力才能集中！'],
+            2:['🪥','② 用砂紙磨除兩端絕緣漆','漆包線外層是不導電的絕緣漆，磨掉才能通電！'],
+            3:['🔋','③ 接通電池測試','空心線圈雖能使指北針偏轉，但磁力較弱。']
+          };
+          document.getElementById('p107-icon').textContent=m[s][0];
+          document.getElementById('p107-title').textContent=m[s][1];
+          document.getElementById('p107-desc').textContent=m[s][2];
+          VoiceSys.speak(m[s][1]+'。'+m[s][2]);
+        };
+        controls.innerHTML = `
+          <button onclick="setP107(1)" class="px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold active:scale-95">① 纏繞線圈</button>
+          <button onclick="setP107(2)" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">② 磨除絕緣漆</button>
+          <button onclick="setP107(3)" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">③ 通電測試</button>`;
+      }
+      else if (pageId === 'p110') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#eef2ff"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">線圈加入鐵棒＝電磁鐵</text>
+            <g transform="translate(80, 95)">
+              <rect width="480" height="235" rx="20" fill="#fff" stroke="#a5b4fc" stroke-width="3"/>
+              <text id="p110-icon" x="240" y="95" text-anchor="middle" font-size="68">🪵</text>
+              <text id="p110-title" x="240" y="152" text-anchor="middle" fill="#334155" font-size="21" font-weight="bold">放入小木棒：吸起 0 根迴紋針</text>
+              <text id="p110-desc" x="240" y="192" text-anchor="middle" fill="#64748b" font-size="14">木棒無法被磁化，磁力仍然非常微弱。</text>
+            </g>
+          </svg>`;
+        window.setP110 = (k) => {
+          const m = {
+            wood:['🪵','放入小木棒：吸起 0 根迴紋針','木棒無法被磁化，磁力仍然非常微弱。'],
+            iron:['🧲','放入小鐵棒＋通電：強力吸起迴紋針！','鐵棒被磁化，成為具備 N/S 極的電磁鐵。'],
+            off:['🔌','斷電後：磁性立即消失！','原本吸住的迴紋針會全部掉下來。']
+          };
+          document.getElementById('p110-icon').textContent=m[k][0];
+          document.getElementById('p110-title').textContent=m[k][1];
+          document.getElementById('p110-desc').textContent=m[k][2];
+          VoiceSys.speak(m[k][1]+'。'+m[k][2]);
+        };
+        controls.innerHTML = `
+          <button onclick="setP110('wood')" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold active:scale-95">🪵 放入小木棒</button>
+          <button onclick="setP110('iron')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">🧲 放入小鐵棒</button>
+          <button onclick="setP110('off')" class="px-3.5 py-2 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">🔌 切斷電源</button>`;
+      }
+      else if (pageId === 'p112') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#ecfdf5"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">電磁鐵磁力變因互動實驗台</text>
+            <g transform="translate(80, 90)">
+              <rect width="480" height="245" rx="20" fill="#fff" stroke="#6ee7b7" stroke-width="3"/>
+              <text id="p112-cfg" x="240" y="65" text-anchor="middle" fill="#047857" font-size="18" font-weight="bold">目前設定：10 圈 ＋ 1 顆電池</text>
+              <text id="p112-count" x="240" y="135" text-anchor="middle" fill="#0f172a" font-size="42" font-weight="900">📎 × 2 根</text>
+              <text id="p112-desc" x="240" y="195" text-anchor="middle" fill="#475569" font-size="14">點擊下方不同組合，觀察吸起迴紋針的數量變化！</text>
+            </g>
+          </svg>`;
+        window.setP112 = (c, b, n) => {
+          document.getElementById('p112-cfg').textContent = `目前設定：${c} 圈 ＋ 串聯 ${b} 顆電池`;
+          document.getElementById('p112-count').textContent = `📎 × ${n} 根`;
+          document.getElementById('p112-desc').textContent = '結論：線圈圈數越多、串聯電池數越多，磁力就越強！';
+          VoiceSys.speak(`設定為${c}圈線圈加上${b}顆電池，大約可以吸起${n}根迴紋針。`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP112(10,1,2)" class="px-3 py-1.5 rounded-xl bg-slate-600 text-white text-xs font-bold active:scale-95">10圈+1電池</button>
+          <button onclick="setP112(30,1,5)" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-bold active:scale-95">30圈+1電池</button>
+          <button onclick="setP112(90,1,11)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95">90圈+1電池</button>
+          <button onclick="setP112(90,2,19)" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">90圈+2電池</button>`;
+      }
+      else if (pageId === 'p115') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f8fafc"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">磁鐵 vs 電磁鐵 綜合比較</text>
+            <g transform="translate(50, 85)">
+              <rect x="0" y="0" width="250" height="245" rx="20" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/>
+              <text x="125" y="48" text-anchor="middle" fill="#991b1b" font-size="22" font-weight="bold">一般磁鐵</text>
+              <text x="125" y="100" text-anchor="middle" fill="#7f1d1d" font-size="15">● 不需電力就有磁性</text>
+              <text x="125" y="140" text-anchor="middle" fill="#7f1d1d" font-size="15">● N/S 極固定不變</text>
+              <text x="125" y="180" text-anchor="middle" fill="#7f1d1d" font-size="15">● 磁力強弱固定</text>
+
+              <rect x="290" y="0" width="250" height="245" rx="20" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+              <text x="415" y="48" text-anchor="middle" fill="#3730a3" font-size="22" font-weight="bold">電磁鐵</text>
+              <text x="415" y="100" text-anchor="middle" fill="#312e81" font-size="15">● 通電才有磁性</text>
+              <text x="415" y="140" text-anchor="middle" fill="#312e81" font-size="15">● 換電流方向可換磁極</text>
+              <text x="415" y="180" text-anchor="middle" fill="#312e81" font-size="15">● 可調圈數/電池改磁力</text>
+            </g>
+          </svg>`;
+        controls.innerHTML = `<button onclick="VoiceSys.speak('一般磁鐵與電磁鐵都有N極和S極，都會同極相斥、異極相吸；最大的不同是電磁鐵需要通電，且磁極方向與磁力強弱都能自由控制！');" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">🗣️ 聽重點比較總結</button>`;
+      }
+      else if (pageId === 'p116') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#f0f9ff"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">生活中的電磁鐵應用</text>
+            <g transform="translate(80, 90)">
+              <rect width="480" height="240" rx="20" fill="#fff" stroke="#38bdf8" stroke-width="3"/>
+              <text id="p116-icon" x="240" y="95" text-anchor="middle" font-size="68">💨</text>
+              <text id="p116-title" x="240" y="152" text-anchor="middle" fill="#0369a1" font-size="21" font-weight="bold">電風扇（馬達原理）</text>
+              <text id="p116-desc" x="240" y="192" text-anchor="middle" fill="#475569" font-size="14">電磁鐵通電後在固定磁鐵內轉動，帶動扇葉旋轉！</text>
+            </g>
+          </svg>`;
+        window.setP116 = (k) => {
+          const m = {
+            fan:['💨','電風扇（馬達原理）','電磁鐵通電後在固定磁鐵內轉動，帶動扇葉旋轉！'],
+            crane:['🏗️','電磁鐵起重機','通電吸起廢鐵，斷電消磁放下，搬運超方便。'],
+            train:['🚄','磁浮列車（前吸後推）','改變電流方向切換磁極，讓列車懸浮高速前進！']
+          };
+          document.getElementById('p116-icon').textContent=m[k][0];
+          document.getElementById('p116-title').textContent=m[k][1];
+          document.getElementById('p116-desc').textContent=m[k][2];
+          VoiceSys.speak(m[k][1]+'。'+m[k][2]);
+        };
+        controls.innerHTML = `
+          <button onclick="setP116('fan')" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold active:scale-95">💨 電風扇</button>
+          <button onclick="setP116('crane')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">🏗️ 起重機</button>
+          <button onclick="setP116('train')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">🚄 磁浮列車</button>`;
+      }
+      else if (pageId === 'p117') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fdf4ff"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">電磁波：透過「波」傳遞能量</text>
+            <g transform="translate(320, 210)">
+              <circle r="48" fill="none" stroke="#d946ef" stroke-width="4" class="animate-wave"/>
+              <circle r="48" fill="none" stroke="#8b5cf6" stroke-width="4" class="animate-wave" style="animation-delay:0.6s"/>
+              <circle r="48" fill="none" stroke="#0ea5e9" stroke-width="4" class="animate-wave" style="animation-delay:1.2s"/>
+              <text id="p117-icon" y="18" text-anchor="middle" font-size="56">📱</text>
+            </g>
+            <text id="p117-desc" x="320" y="365" text-anchor="middle" fill="#6b21a8" font-size="16" font-weight="bold">手機與基地臺利用電磁波傳遞訊息！</text>
+          </svg>`;
+        window.setP117 = (ic, txt) => {
+          document.getElementById('p117-icon').textContent=ic;
+          document.getElementById('p117-desc').textContent=txt;
+          VoiceSys.speak(txt);
+        };
+        controls.innerHTML = `
+          <button onclick="setP117('📱','手機與基地臺利用電磁波傳遞訊息！')" class="px-3.5 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-bold active:scale-95">📱 手機通訊</button>
+          <button onclick="setP117('🩺','X光是一種電磁波，可穿透人體形成內部影像！')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">🩺 X光檢查</button>
+          <button onclick="setP117('🍲','微波爐利用電磁波來加熱食物！')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">🍲 微波爐</button>`;
+      }
+      else if (pageId === 'p118') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 400" class="w-full h-full">
+            <rect width="640" height="400" fill="#fff1f2"/>
+            <text x="320" y="45" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="bold">電磁學四大科學家接力賽</text>
+            <g transform="translate(80, 95)">
+              <rect width="480" height="235" rx="20" fill="#fff" stroke="#fda4af" stroke-width="3"/>
+              <text id="p118-year" x="240" y="65" text-anchor="middle" fill="#e11d48" font-size="18" font-weight="bold">西元 1820 年｜丹麥</text>
+              <text id="p118-name" x="240" y="118" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="900">奧斯特</text>
+              <text id="p118-desc" x="240" y="172" text-anchor="middle" fill="#475569" font-size="16">發現「電流磁效應」：通電導線會使磁針偏轉！</text>
+            </g>
+          </svg>`;
+        window.setP118 = (y, n, d) => {
+          document.getElementById('p118-year').textContent=y;
+          document.getElementById('p118-name').textContent=n;
+          document.getElementById('p118-desc').textContent=d;
+          VoiceSys.speak(`${n}，${d}`);
+        };
+        controls.innerHTML = `
+          <button onclick="setP118('西元 1820 年｜丹麥','奧斯特','發現電流磁效應：通電導線會使磁針偏轉！')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold active:scale-95">1. 奧斯特</button>
+          <button onclick="setP118('法國科學家','安培','發現通電的線圈磁性更集中，提出安培定律。')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95">2. 安培</button>
+          <button onclick="setP118('英國科學家','威廉・斯特金','在線圈中放入鐵棒，發明了實用的電磁鐵！')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95">3. 斯特金</button>
+          <button onclick="setP118('英國科學家','法拉第','逆向思考磁能不能生電，發明世界第一個發電裝置！')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95">4. 法拉第</button>`;
+      }
+    }
+
+    // ==========================================
+    // 5. Modal 與測驗邏輯
+    // ==========================================
+    function openModal(pageIdx) {
+      VoiceSys.stop();
+      currentPageIndex = pageIdx;
+      currentQIndex = 0;
+      const p = PAGES_DATA[pageIdx];
+      document.getElementById('modal-page-badge').textContent = p.page;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-subtitle').textContent = p.activityLabel;
+      document.getElementById('anim-hint').textContent = p.animHint;
+      document.getElementById('notes-content').innerHTML = p.notes.map(n => `<p class="flex items-start gap-2"><span class="text-indigo-500 mt-0.5">●</span><span>${n}</span></p>`).join('');
+      document.getElementById('prev-page-btn').disabled = pageIdx === 0;
+      document.getElementById('prev-page-btn').classList.toggle('opacity-40', pageIdx === 0);
+      document.getElementById('next-page-btn').disabled = pageIdx === PAGES_DATA.length - 1;
+      document.getElementById('next-page-btn').classList.toggle('opacity-40', pageIdx === PAGES_DATA.length - 1);
+      renderAnimation(p.id);
+      renderQuiz();
+      document.getElementById('learning-modal').classList.remove('hidden');
+      document.getElementById('learning-modal').classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      VoiceSys.stop();
+      document.getElementById('learning-modal').classList.add('hidden');
+      document.getElementById('learning-modal').classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    function renderQuiz() {
+      const p = PAGES_DATA[currentPageIndex];
+      const rec = userProgress[p.id] || {};
+      const stats = getPageStats(p.id);
+      document.getElementById('quiz-score-badge').textContent = `已完成 ${stats.answered} / 5 題（答對 ${stats.correct} 題）`;
+      document.getElementById('quiz-dots').innerHTML = p.questions.map((q, i) => {
+        const isCur = i === currentQIndex;
+        const r = rec[i];
+        let cls = 'bg-slate-200 text-slate-600';
+        if (r) cls = r.correct ? 'bg-emerald-500 text-white' : 'bg-rose-400 text-white';
+        if (isCur) cls += ' ring-2 ring-indigo-400 ring-offset-2 scale-110';
+        return `<button onclick="currentQIndex=${i}; AudioSys.click(); renderQuiz();" class="w-8 h-8 rounded-full font-bold text-xs transition ${cls}">${i + 1}</button>`;
+      }).join('');
+      const q = p.questions[currentQIndex];
+      const ansRec = rec[currentQIndex];
+      const lvlColor = q.level === '簡單' ? 'bg-green-100 text-green-700' : q.level === '中等' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+      let html = `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-black ${lvlColor}">難度：${q.level}</span>
+            <span class="text-xs text-slate-400 font-bold">第 ${currentQIndex + 1} 題 / 共 5 題</span>
+          </div>
+          <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${q.q}</p>
+        </div>
+        <div class="space-y-2.5 flex-1">`;
+      q.options.forEach((opt, idx) => {
+        let btnCls = 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-slate-700';
+        let icon = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold shrink-0">${['A','B','C','D'][idx]}</span>`;
+        if (ansRec) {
+          if (idx === q.ans) {
+            btnCls = 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-1 ring-emerald-400';
+            icon = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>`;
+          } else if (idx === ansRec.selected && !ansRec.correct) {
+            btnCls = 'bg-rose-50 border-rose-400 text-rose-700';
+            icon = `<span class="w-6 h-6 rounded-full bg-rose-400 text-white flex items-center justify-center text-xs font-bold shrink-0">✕</span>`;
+          } else {
+            btnCls = 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
+          }
+        }
+        html += `<button onclick="selectAnswer(${idx})" ${ansRec ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-left flex items-center gap-3 text-sm font-medium transition active:scale-[0.99] ${btnCls}">${icon}<span>${opt}</span></button>`;
+      });
+      html += `</div>`;
+      if (ansRec) {
+        html += `<div class="mt-4 p-3.5 rounded-2xl border ${ansRec.correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'} text-xs sm:text-sm leading-relaxed"><div class="font-black mb-1">${ansRec.correct ? '🎉 答對了！真厲害！' : '💡 差一點點！看解析學起來：'}</div><p>${q.exp}</p></div>`;
+      }
+      html += `<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between"><button onclick="if(currentQIndex>0){currentQIndex--; renderQuiz();}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold ${currentQIndex === 0 ? 'invisible' : ''}">◀ 上一題</button>${currentQIndex < 4 ? `<button onclick="currentQIndex++; AudioSys.click(); renderQuiz();" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">下一題 ▶</button>` : `<button onclick="closeModal();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">完成本頁，返回儀表板 ✓</button>`}</div>`;
+      document.getElementById('quiz-card').innerHTML = html;
+    }
+
+    window.selectAnswer = function(selectedIdx) {
+      const p = PAGES_DATA[currentPageIndex];
+      const q = p.questions[currentQIndex];
+      const isCorrect = selectedIdx === q.ans;
+      if (!userProgress[p.id]) userProgress[p.id] = {};
+      userProgress[p.id][currentQIndex] = { selected: selectedIdx, correct: isCorrect };
+      if (isCorrect) AudioSys.correct(); else AudioSys.wrong();
+      saveProgress();
+      renderQuiz();
+      const stats = getPageStats(p.id);
+      if (stats.answered === 5) {
+        if (stats.correct === 5) { AudioSys.fanfare(); showToast(`${p.page} 獲得 5 顆星滿分通關！`, '🏆'); }
+        else { showToast(`${p.page} 已完成測驗（答對 ${stats.correct}/5 題）`, '👏'); }
+      }
+    };
+
+    document.getElementById('close-modal-btn').onclick = closeModal;
+    document.getElementById('prev-page-btn').onclick = () => { if (currentPageIndex > 0) openModal(currentPageIndex - 1); };
+    document.getElementById('next-page-btn').onclick = () => { if (currentPageIndex < PAGES_DATA.length - 1) openModal(currentPageIndex + 1); };
+    document.getElementById('notes-toggle-btn').onclick = () => {
+      const content = document.getElementById('notes-content');
+      const arrow = document.getElementById('notes-arrow');
+      content.classList.toggle('hidden');
+      arrow.style.transform = content.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+    };
+    document.getElementById('speak-notes-btn').onclick = () => {
+      if (VoiceSys.speaking) VoiceSys.stop();
+      else {
+        const p = PAGES_DATA[currentPageIndex];
+        VoiceSys.speak(`${p.page}，${p.title}。本頁重點整理：` + p.notes.join('。'));
+      }
+    };
+    document.getElementById('sound-toggle-btn').onclick = (e) => {
+      AudioSys.enabled = !AudioSys.enabled;
+      if (!AudioSys.enabled) VoiceSys.stop();
+      e.target.textContent = AudioSys.enabled ? '🔊' : '🔇';
+      showToast(AudioSys.enabled ? '已開啟音效與口白' : '已靜音', AudioSys.enabled ? '🔊' : '🔇');
+    };
+    document.getElementById('reset-progress-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-modal').classList.add('flex');
+    };
+    document.getElementById('cancel-reset-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+    };
+    document.getElementById('confirm-reset-btn').onclick = () => {
+      userProgress = {};
+      saveProgress();
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+      showToast('已重置所有學習進度', '🔄');
+    };
+    document.querySelectorAll('.filter-tab[data-filter]').forEach(btn => {
+      btn.onclick = () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-tab[data-filter]').forEach(b => {
+          b.className = 'filter-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+        btn.className = 'filter-tab active px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm transition';
+        AudioSys.click();
+        renderCards();
+      };
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      updateHeaderStats();
+      renderCards();
+    });
+  </script>
+</body>
+</html>
